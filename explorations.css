@@ -8,7 +8,8 @@
 .lede{max-width:42rem;margin-top:1.1rem;font-size:1.0625rem;line-height:1.7;color:#3c4638}
 .model{max-width:46rem;margin-top:1.6rem;background:var(--white);border:1px solid var(--line);padding:1.15rem 1.25rem 1.2rem}
 .model .eyebrow{margin-bottom:.45rem}
-.model p:last-child{font-size:1.02rem;line-height:1.7;color:#2c3428}
+.model p{font-size:1.02rem;line-height:1.7;color:#2c3428}
+.model p+p{margin-top:.75rem}
 .model var,.math-block var,.formula var,.control var{font-family:var(--serif);font-style:italic}
 .lab-heading{font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,3vw,2.15rem);letter-spacing:-.02em;margin:2.4rem 0 1rem}
 
@@ -27,7 +28,7 @@
 .control-help{font-size:.85rem;line-height:1.5;color:#3e493c}
 .p-text{width:5.5rem;border:1px solid var(--line);background:var(--paper);border-radius:3px;padding:.35rem .45rem;text-align:right;font-variant-numeric:tabular-nums}
 .slider-scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.72rem;color:#3e493c;margin-top:-.15rem}
-.drift-label{font-family:var(--mono);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
+.drift-label{font-family:var(--mono);font-size:.78rem;letter-spacing:0;text-transform:none;color:var(--blue)}
 .drift-label.toward{color:#6e3e22}
 .drift-label.away{color:var(--green)}
 .cliff-page input[type="range"]{width:100%;accent-color:var(--blue);height:1.75rem;margin:0}
@@ -113,5 +114,6 @@
   .cliff{padding-top:1.6rem}
   .try-list li{align-items:flex-start;flex-direction:column;gap:.2rem}
   .stage{min-height:12rem}
+  .readouts{scroll-margin-top:3.5rem}
 }
 
