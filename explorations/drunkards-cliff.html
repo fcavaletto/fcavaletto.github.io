@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An interactive random walk that stops at a cliff. See when falling is certain, and when a farther start saves him.">
+<meta name="theme-color" content="#f4f3ed">
+<title>The Drunkard's Cliff — Explorations — Federico Cavaletto</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Federico Cavaletto">
+<meta property="og:title" content="The Drunkard's Cliff">
+<meta property="og:description" content="An interactive random walk that stops at a cliff. When is falling certain?">
+<meta property="og:url" content="https://fcavaletto.github.io/explorations/drunkards-cliff.html">
+<meta property="og:image" content="https://fcavaletto.github.io/images/site-thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Federico Cavaletto, AI Safety Research, over the Alps at dawn">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Drunkard's Cliff">
+<meta name="twitter:description" content="An interactive random walk that stops at a cliff. When is falling certain?">
+<meta name="twitter:image" content="https://fcavaletto.github.io/images/site-thumb.jpg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/resources.css">
+<link rel="stylesheet" href="/explorations.css">
+<script src="/explorations/cliff-math.js" defer></script>
+<script src="/explorations/drunkards-cliff.js" defer></script>
+</head>
+<body class="resources-page explorations-page cliff-page">
+<a class="skip-link" href="#lab">Skip to the lab</a>
+<header class="site-header">
+  <a class="brand" href="/"><span class="monogram" aria-hidden="true">fc<span>.</span></span><span>Federico Cavaletto<span class="brand-sub">AI SAFETY RESEARCH</span></span></a>
+  <nav aria-label="Main navigation">
+    <a href="/#projects">Project</a>
+    <a href="/#research">Research Agenda</a>
+    <a href="/blog.html">Blog</a>
+    <a href="/explorations.html" class="active" aria-current="page">Explorations</a>
+    <a href="/#about">About</a>
+    <a href="/resources.html">Stuff I’d recommend</a>
+  </nav>
+</header>
+<main id="main">
+<article class="wrap cliff">
+<p class="crumb"><a class="text-link" href="/explorations.html">Explorations</a></p>
+<h1>The Drunkard's Cliff</h1>
+<p class="lede">A walker on the number line, and a cliff that ends the walk. Move the odds, the starting point, and the time, and watch the chance of falling change. You may know it as the drunkard’s walk, or as gambler’s ruin when the other player never runs out of money.</p>
+
+<div class="model">
+<p class="eyebrow">The model</p>
+<p>Positions are integers. The cliff is at 0, and it is absorbing: the first time he reaches 0, he has fallen and the walk stops. He starts at a positive integer <var>x</var>. Each step he moves one unit toward the cliff (−1) with probability <var>p</var>, or one unit away (+1) with probability <var>q</var> = 1 − <var>p</var>. There is no wall on the far side. “Walk forever” means we ask whether he eventually falls. A finite step limit only stops the question early.</p>
+</div>
+
+<h2 id="lab" class="lab-heading">Watch the walks</h2>
+<div class="lab-grid">
+  <div class="stage-card">
+    <div id="stage" class="stage"></div>
+    <p id="stage-status" class="stage-status">The walks will appear here.</p>
+    <ul class="legend stage-legend">
+      <li><span class="swatch walking"></span> Still walking</li>
+      <li><span class="swatch fallen"></span> Fallen</li>
+      <li><span class="swatch watched"></span> The walker being watched</li>
+    </ul>
+  </div>
+
+  <div class="controls">
+    <div class="control">
+      <div class="control-line">
+        <label for="p-slider">Toward the cliff, <var>p</var></label>
+        <input id="p-text" class="p-text" inputmode="decimal" autocomplete="off" aria-label="Type p, from 0 to 1" value="1/2">
+      </div>
+      <input id="p-slider" type="range" min="0" max="1" step="0.001" value="0.5" aria-describedby="p-help">
+      <div class="slider-scale" aria-hidden="true"><span>0</span><span>fair · 1/2</span><span>1</span></div>
+      <p id="p-help" class="control-help">Away from the cliff, <var>q</var> = <span id="q-readout">1/2</span>. The middle of the slider is a fair coin.</p>
+      <p id="drift-label" class="drift-label">No drift</p>
+      <div class="filter-chips" role="group" aria-label="Set p to an exact value">
+        <button type="button" class="chip" data-p="0">0</button>
+        <button type="button" class="chip" data-p="1/3">1/3</button>
+        <button type="button" class="chip active" data-p="1/2" aria-pressed="true">Fair, 1/2</button>
+        <button type="button" class="chip" data-p="2/3">2/3</button>
+        <button type="button" class="chip" data-p="1">1</button>
+      </div>
+    </div>
+
+    <div class="control">
+      <label for="x-input">Starting position, <var>x</var></label>
+      <div class="stepper">
+        <button type="button" id="x-dec" aria-label="Decrease starting position">−</button>
+        <input id="x-input" type="number" min="1" max="40" step="1" value="4" inputmode="numeric">
+        <button type="button" id="x-inc" aria-label="Increase starting position">+</button>
+      </div>
+    </div>
+
+    <div class="control">
+      <span id="horizon-label">How long he walks</span>
+      <div class="segmented" role="group" aria-labelledby="horizon-label">
+        <button type="button" id="mode-finite" class="selected" aria-pressed="true">Finite steps</button>
+        <button type="button" id="mode-forever" aria-pressed="false">Forever</button>
+      </div>
+      <div class="stepper" id="n-stepper">
+        <button type="button" id="n-dec" aria-label="Decrease step limit">−</button>
+        <input id="n-input" type="number" min="1" max="400" step="1" value="40" inputmode="numeric" aria-label="Step limit n">
+        <button type="button" id="n-inc" aria-label="Increase step limit">+</button>
+      </div>
+      <p id="n-help" class="control-help">Stop the question after <var>n</var> steps. He needs at least <var>x</var> steps to reach the cliff.</p>
+    </div>
+
+    <div class="control">
+      <div class="control-line">
+        <label for="count-slider">Simulated walkers</label>
+        <output id="count-readout" for="count-slider">200</output>
+      </div>
+      <input id="count-slider" type="range" min="20" max="400" step="10" value="200">
+    </div>
+
+    <div class="transport" role="group" aria-label="Animation">
+      <button type="button" class="button primary" id="btn-play">Play</button>
+      <button type="button" class="button" id="btn-pause" disabled>Pause</button>
+      <button type="button" class="button" id="btn-step">Step</button>
+      <button type="button" class="button" id="btn-reset">Reset</button>
+      <button type="button" class="button" id="btn-resample">New walks</button>
+    </div>
+    <div class="control">
+      <div class="control-line">
+        <label for="speed-slider">Speed</label>
+        <output id="speed-readout" for="speed-slider">8 steps/s</output>
+      </div>
+      <input id="speed-slider" type="range" min="1" max="40" step="1" value="8">
+    </div>
+  </div>
+</div>
+
+<section class="readouts" id="readouts" aria-labelledby="readouts-title" tabindex="-1">
+  <h2 id="readouts-title" class="sr-only">Exact results and the simulation</h2>
+  <div class="readout">
+    <h3>Fallen</h3>
+    <p class="readout-exact" id="exact-fall">—</p>
+    <p class="readout-caption" id="exact-fall-label">Exact</p>
+    <p class="readout-sim"><span class="swatch sim" aria-hidden="true"></span> <span id="sim-fall">—</span> <span id="sim-fall-label">simulated</span></p>
+  </div>
+  <div class="readout">
+    <h3>Mean time, among those who fell</h3>
+    <p class="readout-exact" id="exact-mean">—</p>
+    <p class="readout-caption" id="exact-mean-label">Exact</p>
+    <p class="readout-sim"><span class="swatch sim" aria-hidden="true"></span> <span id="sim-mean">—</span> <span id="sim-mean-label">simulated</span></p>
+  </div>
+  <div class="readout">
+    <h3>Still walking</h3>
+    <p class="readout-exact" id="exact-still">—</p>
+    <p class="readout-caption" id="exact-still-label">Exact</p>
+    <p class="readout-sim"><span class="swatch sim" aria-hidden="true"></span> <span id="sim-still">—</span> <span id="sim-still-label">simulated</span></p>
+  </div>
+</section>
+<p id="readout-note" class="readout-note"></p>
+<p id="live-summary" class="sr-only" aria-live="polite"></p>
+
+<section class="notice" id="notice" aria-labelledby="notice-title">
+  <p class="eyebrow" id="notice-kicker">No drift</p>
+  <h2 id="notice-title">No drift, and a paradox</h2>
+  <div id="notice-body">
+    <p>A fair coin does not push him either way. He still falls with probability 1, from any finite start. “Always” means almost surely: the chance he is still walking after many steps shrinks to 0, slowly. The expected waiting time is infinite when the walk is symmetric. A few walks wander very far out and last so long that they pull the average up without bound.</p>
+  </div>
+</section>
+
+<h2 class="lab-heading">What the probabilities look like</h2>
+<ul class="legend" id="legend">
+  <li><span class="swatch exact"></span> <span id="legend-exact">Exact</span></li>
+  <li><span class="swatch horizon" id="legend-horizon-swatch" hidden></span> <span id="legend-horizon" hidden>Exact, by the drawing’s last step</span></li>
+  <li><span class="swatch sim"></span> <span id="legend-sim">Simulation</span></li>
+</ul>
+<div class="chart-grid">
+  <article class="chart-card">
+    <h3 id="chart-p-title">Chance of falling, as p changes</h3>
+    <div id="chart-p" class="chart-plot"></div>
+    <p id="chart-p-note" class="chart-note"></p>
+  </article>
+  <article class="chart-card">
+    <h3 id="chart-x-title">Chance of falling, as the start changes</h3>
+    <div id="chart-x" class="chart-plot"></div>
+    <p id="chart-x-note" class="chart-note"></p>
+  </article>
+  <article class="chart-card">
+    <h3 id="chart-time-title">When he falls</h3>
+    <div class="filter-chips" id="fall-toggle" role="group" aria-label="Fall-time view">
+      <button type="button" class="chip active" id="fall-mass" aria-pressed="true">All walks</button>
+      <button type="button" class="chip" id="fall-conditional" aria-pressed="false">Among those who fell</button>
+    </div>
+    <div id="chart-time-plot" class="chart-plot"></div>
+    <div id="forever-story" hidden></div>
+    <p id="chart-time-note" class="chart-note"></p>
+  </article>
+  <article class="chart-card">
+    <h3 id="chart-pos-title">Where he is</h3>
+    <div id="chart-pos" class="chart-plot"></div>
+    <p id="chart-pos-note" class="chart-note"></p>
+  </article>
+</div>
+
+<section class="math-block" aria-labelledby="math-title">
+  <h2 id="math-title">The results, in short</h2>
+  <p id="right-now" class="right-now"></p>
+
+  <h3>If he walks forever</h3>
+  <p>When <var>p</var> ≥ 1/2 he drifts toward the cliff, or not at all. He falls with probability 1, from any finite start.</p>
+  <p>At <var>p</var> = 1/2 that “always” means almost surely. The expected waiting time is infinite: the average does not settle, because the rare very long walks dominate it.</p>
+  <p>When <var>p</var> &lt; 1/2 he drifts away. The probability he eventually falls from start <var>x</var> is (<var>p</var>/<var>q</var>)<sup><var>x</var></sup>, which is less than 1. The probability he never falls is 1 − (<var>p</var>/<var>q</var>)<sup><var>x</var></sup>. Among the walks that do fall, the average time is <var>x</var> / (1 − 2<var>p</var>). When <var>p</var> &gt; 1/2 everyone falls, and the average time is <var>x</var> / (2<var>p</var> − 1).</p>
+
+  <h3>If he only has <var>n</var> steps</h3>
+  <p class="formula">P(first fall at step <var>n</var>) = (<var>x</var> / <var>n</var>) × C(<var>n</var>, (<var>n</var> + <var>x</var>) / 2) × <var>p</var><sup>(<var>n</var> + <var>x</var>) / 2</sup> × <var>q</var><sup>(<var>n</var> − <var>x</var>) / 2</sup></p>
+  <p>when <var>n</var> ≥ <var>x</var> and <var>n</var> and <var>x</var> are both even or both odd, and 0 otherwise. He can only land on the cliff on those steps. The factor <var>x</var>/<var>n</var> comes from the reflection principle: it keeps the paths that arrive at 0 then, and leaves out the ones that arrived earlier. The chance he has fallen by step <var>n</var> is the sum of these chances.</p>
+
+  <h3>Where the mass goes</h3>
+  <p>After <var>n</var> steps the spike at 0 is everyone who has already fallen. The other bars are the walks still on the positive integers. Lengthen <var>n</var> and the spike takes in more of the mass: that is the leak into the cliff. With drift away, some of the mass never joins the spike. The defective distribution of the fall time puts that leftover on “never falls”.</p>
+
+  <h3>Five values worth trying</h3>
+  <ul class="try-list">
+    <li>
+      <p><strong>Fair coin, any start.</strong> Eventual fall probability 1. The average time is infinite.</p>
+      <button type="button" class="text-link" data-try="fair">Try this</button>
+    </li>
+    <li>
+      <p><strong><var>p</var> = 1/3, start at 1.</strong> Eventual fall probability 1/2.</p>
+      <button type="button" class="text-link" data-try="third-1">Try this</button>
+    </li>
+    <li>
+      <p><strong><var>p</var> = 1/3, start at 2.</strong> Eventual fall probability 1/4.</p>
+      <button type="button" class="text-link" data-try="third-2">Try this</button>
+    </li>
+    <li>
+      <p><strong><var>p</var> = 1.</strong> He walks straight into the cliff. Probability 1.</p>
+      <button type="button" class="text-link" data-try="certain">Try this</button>
+    </li>
+    <li>
+      <p><strong><var>p</var> = 0 and <var>x</var> &gt; 0.</strong> He only steps away. Probability 0.</p>
+      <button type="button" class="text-link" data-try="escape">Try this</button>
+    </li>
+  </ul>
+</section>
+
+<p class="post-back"><a href="/explorations.html">All explorations</a></p>
+</article>
+</main>
+<footer class="wrap footer"><a href="/">Federico Cavaletto</a></footer>
+<noscript><p class="noscript-note">The lab needs JavaScript to move. The model and the results on this page are the exact ones.</p></noscript>
+</body>
+</html>

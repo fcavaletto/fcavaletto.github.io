@@ -37,6 +37,14 @@
 }
 .featured-result .paper-link { margin-left: 16px; }
 
+@media (max-width: 760px) and (min-width: 651px) {
+  .site-header { height: auto; min-height: 80px; flex-wrap: wrap; align-content: center; padding-top: 12px; padding-bottom: 12px; row-gap: 4px; }
+  .site-header nav { flex-wrap: wrap; row-gap: 2px; }
+}
+@media (max-width: 650px) {
+  .site-header nav { flex-wrap: wrap; justify-content: flex-start; row-gap: 4px; column-gap: 14px; }
+}
+
 /* All slides share a grid cell so changing projects never moves the page. */
 .featured-result { min-width: 0; }
 .carousel-controls {

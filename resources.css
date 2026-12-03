@@ -10,7 +10,7 @@
 .blog-post a{color:var(--blue);font:1.65rem var(--serif);text-decoration:underline;text-underline-offset:.2em}
 .blog-post time{display:block;color:var(--muted);font-size:.875rem;margin-bottom:.5rem}
 .blog-post p{margin-top:.65rem}
-@media(max-width:650px){.site-header nav{flex-wrap:wrap;gap:.25rem .7rem}}
+@media(max-width:650px){.site-header nav{flex-wrap:wrap;gap:.25rem .7rem}.resources-page .site-header nav{justify-content:flex-start;column-gap:.75rem;row-gap:.2rem}}
 
 /* A single post. Scoped to .post-page so the index and other pages stay as they are. */
 .post-page .wrap{width:100%;max-width:1200px;padding-left:3.5rem;padding-right:3.5rem}
