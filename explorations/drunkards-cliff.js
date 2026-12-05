@@ -180,26 +180,62 @@
     $('observed-wait').textContent = run.fell ? formatSteps(run.meanTime) : 'No falls in this run';
   }
 
-  function drawOddsExamples() {
-    function plot(id, points, ticks, xLabel, yLabel, markers = false) {
-      const host = $(id);
-      drawLineChart(host, {
-        width: Math.max(240, host.clientWidth), height: 230,
-        points, markers, xMin: points[0].x, xMax: points[points.length - 1].x,
-        xTicks: ticks, xLabel, yLabel
-      });
+  const oddsCases = [
+    { q: 1 / 2, label: '1/2', color: '#474448', dash: '8 4' },
+    { q: 3 / 5, label: '3/5', color: '#18745d', dash: '2 3' },
+    { q: 2 / 3, label: '2/3', color: BLUE },
+    { q: 3 / 4, label: '3/4', color: '#ac5728', dash: '8 3 2 3' }
+  ];
+
+  function drawOddsKey(host) {
+    const title = document.createElement('strong');
+    title.textContent = 'Chance of stepping right';
+    host.replaceChildren(title);
+    for (const { label, color, dash } of oddsCases) {
+      const item = document.createElement('span');
+      const swatch = svgEl('svg', { width: 25, height: 8, 'aria-hidden': 'true' });
+      swatch.append(svgEl('line', { x1: 0, x2: 25, y1: 4, y2: 4, stroke: color,
+        'stroke-width': 2.5, 'stroke-dasharray': dash || 'none' }));
+      item.append(swatch, label);
+      host.append(item);
     }
-    const bias = Array.from({ length: 101 }, (_, i) => {
-      const right = i / 100;
-      return { x: right, y: math.eventualFall(1 - right, 1) };
-    });
-    const distance = Array.from({ length: 6 }, (_, i) => ({ x: i + 1, y: math.eventualFall(1 / 3, i + 1) }));
-    const time = Array.from({ length: 16 }, (_, n) => ({ x: n, y: math.firstPassage(1 / 3, 1, n).total }));
+  }
+
+  function drawOddsExamples() {
+    function plot(id, settings) {
+      const host = $(id);
+      drawLineChart(host, { width: Math.max(240, host.clientWidth), height: 240, ...settings });
+    }
+    const baseline = 2 / 3;
+    const bias = Array.from({ length: 151 }, (_, i) => ({ x: i / 150, y: math.eventualFall(1 - i / 150, 1) }));
     const ticks = values => values.map(x => ({ x, label: String(x) }));
-    plot('odds-bias', bias, [0, 0.5, 1].map(x => ({ x, label: (100 * x) + '%' })),
-      'Chance of stepping right', 'Chance of ever falling');
-    plot('odds-distance', distance, ticks([1, 2, 3, 4, 5, 6]), 'Starting distance (steps)', 'Chance of ever falling', true);
-    plot('odds-time', time, ticks([0, 3, 6, 9, 12, 15]), 'Steps allowed', 'Chance of falling by then', true);
+    plot('odds-bias', {
+      series: [{ points: bias, color: BLUE }], xMin: 0, xMax: 1,
+      current: baseline, selectedY: math.eventualFall(1 - baseline, 1), reference: true,
+      xTicks: [{ x: 0, label: '0%' }, { x: 0.5, label: '50%' }, { x: baseline, label: '2/3' }, { x: 1, label: '100%' }],
+      xLabel: 'Chance of stepping right', yLabel: 'Chance of ever falling'
+    });
+    plot('odds-distance', {
+      series: oddsCases.map(line => ({
+        ...line, points: Array.from({ length: 6 }, (_, i) => ({ x: i + 1, y: math.eventualFall(1 - line.q, i + 1) }))
+      })),
+      markers: true, xMin: 1, xMax: 6, xTicks: ticks([1, 2, 3, 4, 5, 6]),
+      xLabel: 'Starting distance (steps)', yLabel: 'Chance of ever falling'
+    });
+    plot('odds-time', {
+      series: oddsCases.map(line => {
+        const { points: falls } = math.firstPassage(1 - line.q, 1, 100);
+        const firstFalls = new Map(falls.map(({ t, prob }) => [t, prob]));
+        let total = 0;
+        const points = Array.from({ length: 101 }, (_, n) => {
+          total += firstFalls.get(n) || 0;
+          return { x: n, y: total };
+        });
+        return { ...line, points };
+      }),
+      xMin: 0, xMax: 100, xTicks: ticks([0, 10, 25, 50, 75, 100]),
+      xLabel: 'Steps allowed', yLabel: 'Chance of falling by then'
+    });
   }
 
   function svgEl(name, attrs) {
@@ -238,13 +274,16 @@
     if (spec.current != null) {
       svg.append(svgEl('line', {
         x1: X(spec.current), x2: X(spec.current), y1: m.t, y2: m.t + plotH,
-        stroke: LINE, 'stroke-width': 1, 'stroke-dasharray': '2 3'
+        stroke: spec.reference ? INK : LINE, 'stroke-width': spec.reference ? 1.5 : 1, 'stroke-dasharray': spec.reference ? '5 4' : '2 3'
       }));
     }
-    const d = spec.points.map((pt, i) => (i ? 'L' : 'M') + X(pt.x).toFixed(2) + ',' + Y(pt.y).toFixed(2)).join('');
-    svg.append(svgEl('path', { d, fill: 'none', stroke: BLUE, 'stroke-width': 2.25, 'stroke-linejoin': 'round' }));
-    if (spec.markers) {
-      for (const pt of spec.points) svg.append(svgEl('circle', { cx: X(pt.x), cy: Y(pt.y), r: 3, fill: BLUE }));
+    for (const { points, color, dash } of spec.series) {
+      const d = points.map((pt, i) => (i ? 'L' : 'M') + X(pt.x).toFixed(2) + ',' + Y(pt.y).toFixed(2)).join('');
+      svg.append(svgEl('path', { d, fill: 'none', stroke: color, 'stroke-width': 2.25,
+        'stroke-dasharray': dash || 'none', 'stroke-linejoin': 'round' }));
+      if (spec.markers) {
+        for (const pt of points) svg.append(svgEl('circle', { cx: X(pt.x), cy: Y(pt.y), r: 2.5, fill: color }));
+      }
     }
     if (spec.selectedY != null) {
       svg.append(svgEl('circle', { cx: X(spec.current), cy: Y(spec.selectedY), r: 5, fill: BLUE }));
@@ -631,7 +670,7 @@
       sample.textContent = matchingBatch ? 'The orange dot is your batch from position 4. In those 100 walks, ' + batch.fell + ' fell.' : '';
       drawLineChart($('distance-chart'), {
         width: Math.max(240, $('distance-chart').clientWidth), height: 230,
-        points, xMin: 1, xMax: 8, current: x, selectedY: exact,
+        series: [{ points, color: BLUE }], xMin: 1, xMax: 8, current: x, selectedY: exact,
         sim: matchingBatch ? batch.fallRate : null, simX: start,
         xTicks: distances.map(value => ({ x: value, label: String(value) })),
         xLabel: 'Starting distance (steps)', yLabel: 'Chance of falling by step 40'
@@ -694,6 +733,8 @@
 
   bind();
   bindGuide();
+  drawOddsKey($('distance-key'));
+  drawOddsKey($('time-key'));
   drawOddsExamples();
   compute();
 })();

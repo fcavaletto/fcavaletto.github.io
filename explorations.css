@@ -126,3 +126,9 @@
 .odds-examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:start}
 .math-block .derivation-line{background:var(--white);border-left:3px solid var(--blue);padding:.65rem 1rem;margin:1rem 0;font:1.18rem/1.6 var(--serif)}
 @media(max-width:950px){.odds-examples{grid-template-columns:1fr}}
+
+.odds-section{text-align:center}
+.odds-section > .cliff-instructions{margin-inline:auto;max-width:76ch}
+.odds-key{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.3rem .9rem;margin:.5rem 0;font-size:.86rem}
+.odds-key strong{flex-basis:100%;font-weight:500}
+.odds-key span{display:inline-flex;align-items:center;gap:.3rem}

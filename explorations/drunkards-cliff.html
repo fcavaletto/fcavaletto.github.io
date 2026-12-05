@@ -225,27 +225,29 @@
   <p id="run-error" role="status"></p>
 </section>
 
-<section aria-labelledby="odds-title">
+<section class="odds-section" aria-labelledby="odds-title">
   <h2 class="lab-heading" id="odds-title">What changes the odds?</h2>
-  <p class="cliff-instructions">Let’s put him back on position 1 with a 2/3 chance of stepping right. The chance he eventually falls is 50%. Now try changing one thing at a time. Each graph below comes from the maths, so you’d get the same curve every time you drew it.</p>
+  <p class="cliff-instructions">One step from the edge, with a 2/3 chance of stepping right, he has a 50% chance of eventually falling. How much does that answer depend on the odds of each step, how far back he starts, and how long we wait?</p>
   <div class="odds-examples">
     <article class="chart-card">
       <h3>Change his chance of stepping right</h3>
-      <p class="chart-note">Keep him one step from the edge and give him as long as he likes. Move across the graph from left to right. How much does it help him to be more likely to step away?</p>
+      <p class="chart-note">He starts one step from the edge and can walk indefinitely. Each point on the curve gives his chance of falling for a different chance of stepping right.</p>
       <div id="odds-bias" class="chart-plot" aria-hidden="true"></div>
-      <p class="chart-note">The flat bit goes all the way to 50%. Even with a fair coin, he eventually comes back to the edge with probability 1. Once he favours the right, he has a chance of getting so far away that he never returns. At 2/3 right, half the walks eventually fall. At 3/4 right, only a third do.</p>
+      <p class="chart-note">The curve stays at 100% as long as a step left is at least as likely as a step right. Once he favours the right, some walks never come back. The dashed line marks the original 2/3 chance of stepping right. It meets the curve at 50%. At 3/4 right it’s down to 1/3.</p>
     </article>
     <article class="chart-card">
       <h3>Move him back a step</h3>
-      <p class="chart-note">Keep his chance of stepping right at 2/3 and leave the time limit off. Now each dot is a different starting position. From position 2, he has to get to 1 before he can fall.</p>
+      <p class="chart-note">There’s still no time limit. This time the numbers along the bottom are starting positions. Each line keeps the same chance of stepping right from one position to the next.</p>
       <div id="odds-distance" class="chart-plot" aria-hidden="true"></div>
-      <p class="chart-note">Getting from 2 to 1 is the same one-step journey as getting from 1 to 0. Each has a 50% chance of ever happening. Put them together and you get 25%. One more step back cuts that to 12.5%. That’s why the biggest drop on the graph is the first one.</p>
+      <div class="odds-key" id="distance-key"></div>
+      <p class="chart-note">On the 2/3 line, moving him from position 1 to 2 cuts his chance of falling from 1/2 to 1/4. He has to make it back to 1 first. At 3/4 right, that extra crossing is harder: his chance drops from 1/3 to 1/9. With equally likely steps, starting farther away buys him time, but he still eventually falls with probability 1.</p>
     </article>
     <article class="chart-card">
       <h3>Give him a little longer</h3>
-      <p class="chart-note">Back to position 1 and 2/3 right. This time the horizontal axis is the number of steps you’re willing to wait. The height is the chance he’s already fallen by then.</p>
+      <p class="chart-note">He starts on 1 every time. Imagine stopping 100 walks after 10 steps and counting everyone who has fallen. Then let the survivors keep walking. At step 100 the count includes the early falls <em>and</em> anyone who fell later. That’s why these curves can only go up or stay level.</p>
       <div id="odds-time" class="chart-plot" aria-hidden="true"></div>
-      <p class="chart-note">After one step you’ve counted the walks that went straight off the edge, 1/3 of the total. Step 2 adds nobody. Anyone who went right is on 2 and still needs two lefts to fall. Step 3 picks up those extra falls. Give him longer and the total creeps towards 50% as you count more routes back.</p>
+      <div class="odds-key" id="time-key"></div>
+      <p class="chart-note">At 2/3 right, about 47 out of 100 have fallen by step 10. By step 100 it’s about 50, already close to the eventual 50%. With equally likely steps, the same wait takes the chance from about 75% to 92%. That curve keeps climbing towards 100% because more walkers are still on their way back.</p>
     </article>
   </div>
 </section>
@@ -254,7 +256,7 @@
   <h2 id="math-title">Where do those numbers come from?</h2>
 
   <h3>One step from the cliff</h3>
-  <p>He’s on 1. A left step takes him to 0 and he falls. A right step takes him to 2. Let’s call his chance of <em>ever</em> falling from 1 <var>h</var>. We know one piece of it already. He goes straight off on his first step with probability 1/3. What about the 2/3 of the time he goes right?</p>
+  <p>Let's setup the scenario with the man at position 1, that is one step away from falling, with a 2/3 chance of stepping right. Let’s call his chance of <em>ever</em> falling from 1 <var>h</var>. We know one piece of it already. He goes straight off on his first step with probability 1/3. What about the 2/3 of the time he goes right?</p>
   <p>From 2, he first has to reach 1. What’s the chance of that? It’s <var>h</var> again. Imagine covering up the numbers and watching until he first gets one place to the left of where he started. The odds on each step are the same wherever you put him. He can wander as far right as he likes along the way.</p>
   <p>If he gets back to 1, he’s in precisely the situation he started in. His next step doesn’t depend on how he got there. So the chance of completing both parts, 2 to 1 and then 1 to 0, is <var>h</var> × <var>h</var>. We can now add up the two ways his first step could go.</p>
   <p class="derivation-line"><var>h</var> = 1/3 + (2/3)<var>h</var>²</p>
@@ -272,7 +274,7 @@
   <p>Write <var>q</var> for the chance of stepping right and <var>p</var> = 1 − <var>q</var> for stepping left. From position 1, the chance of falling straight away is now <var>p</var>. The chance of going right and eventually making both crossings back is <var>q</var><var>h</var>². The same equation still works.</p>
   <p class="derivation-line"><var>h</var> = <var>p</var> + <var>q</var><var>h</var>²</p>
   <p>Bring <var>h</var> over to the right. Since <var>p</var> + <var>q</var> = 1, you can factor the result as (<var>h</var> − 1)(<var>q</var><var>h</var> − <var>p</var>) = 0. The candidates are 1 and <var>p</var>/<var>q</var> whenever <var>q</var> is positive.</p>
-  <p>If left steps are more likely, <var>p</var>/<var>q</var> is bigger than 1, leaving 1 as the only possible answer. With a fair coin both candidates equal 1. If right steps are more likely, swap the odds as we did above. Every falling route from 1 has one extra left, so its original probability is <var>p</var>/<var>q</var> times its probability under the swapped odds. That gives <var>h</var> = <var>p</var>/<var>q</var>.</p>
+  <p>If left steps are more likely, <var>p</var>/<var>q</var> is bigger than 1, leaving 1 as the only possible answer. When left and right are equally likely, both candidates equal 1. If right steps are more likely, swap the odds as we did above. Every falling route from 1 has one extra left, so its original probability is <var>p</var>/<var>q</var> times its probability under the swapped odds. That gives <var>h</var> = <var>p</var>/<var>q</var>.</p>
   <table class="odds-formula"><caption>Chance of eventually falling from position <var>x</var>, for <var>x</var> ≥ 1</caption>
     <thead><tr><th scope="col">Chance of stepping right</th><th scope="col">Chance of eventually falling</th></tr></thead>
     <tbody><tr><td>50% or less</td><td>1</td></tr><tr><td>More than 50%</td><td>(<var>p</var>/<var>q</var>)<sup><var>x</var></sup></td></tr></tbody>
