@@ -447,7 +447,7 @@
   }
 
   function massNote(fp, later, never) {
-    let text = 'The timing bars count first falls. Their total is ' + formatProb(fp.total) + ', the chance of falling by step ' + state.n + '.';
+    let text = 'Pick a step or range along the bottom. The height of its blue bar is the chance he first falls there. Together the timing bars add up to ' + formatProb(fp.total) + ', the chance of falling by step ' + state.n + '.';
     if (later > 0.0008) text += ' “Later” counts walks that reach the cliff after step ' + state.n + '.';
     if (math.regime(state.p) === 'away') text += ' “Never” counts the walks that escape for good. Their share is ' + formatProb(never) + '.';
     return text;
@@ -591,8 +591,8 @@
 
   function drawLineChart(host, spec) {
     host.replaceChildren();
-    const w = 640;
-    const h = 250;
+    const w = spec.width || 640;
+    const h = spec.height || 250;
     const m = { l: 46, r: 14, t: 14, b: 36 };
     const svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, 'aria-hidden': 'true' });
     const plotW = w - m.l - m.r;
@@ -605,7 +605,7 @@
         x1: m.l, x2: w - m.r, y1: Y(tick), y2: Y(tick),
         stroke: LINE, 'stroke-width': 1
       }));
-      svg.append(svgText(m.l - 8, Y(tick) + 4, tick === 0.5 ? '1/2' : String(tick), {
+      svg.append(svgText(m.l - 8, Y(tick) + 4, spec.percentAxis ? (100 * tick) + '%' : formatProb(tick), {
         'text-anchor': 'end', fill: INK, 'font-size': '12', 'font-family': 'Georgia, serif'
       }));
     });
@@ -624,11 +624,16 @@
       }));
     }
     poly(spec.curves.points, false);
-    if (state.forever && spec.curves.horizonPoints) poly(spec.curves.horizonPoints, true);
+    if (spec.curves.horizonPoints) poly(spec.curves.horizonPoints, true);
 
-    svg.append(svgEl('circle', {
-      cx: X(spec.current), cy: Y(spec.sim), r: 5.5, fill: ORANGE, stroke: '#fcfcf8', 'stroke-width': 1.5
-    }));
+    if (spec.selectedY != null) {
+      svg.append(svgEl('circle', { cx: X(spec.current), cy: Y(spec.selectedY), r: 5, fill: BLUE }));
+    }
+    if (spec.sim != null) {
+      svg.append(svgEl('circle', {
+        cx: X(spec.simX ?? spec.current), cy: Y(spec.sim), r: 5.5, fill: ORANGE, stroke: '#fcfcf8', 'stroke-width': 1.5
+      }));
+    }
 
     spec.xTicks.forEach((tick) => {
       svg.append(svgText(X(tick.x), h - 12, tick.label, {
@@ -1015,6 +1020,117 @@
     }
   }
 
+  function bindGuide() {
+    const p = 1 / 3;
+    const start = 4;
+    const limit = 40;
+    const count = 100;
+    const distances = Array.from({ length: 8 }, (_, i) => i + 1);
+    const points = distances.map(x => ({ x, y: math.firstPassage(p, x, limit).total }));
+    const percentage = value => (100 * value).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + '%';
+    let batch = null;
+    let walk;
+    let step = 0;
+
+    function startWalk() {
+      walk = math.simulate({ p, x: start, steps: limit, count: 1, pathCount: 1 });
+      step = 0;
+      $('walk-result').textContent = 'He’s four steps from the edge. We’ll stop if he reaches 0 or takes 40 steps.';
+      $('walk-step').textContent = 'Take one step';
+      drawTrack();
+    }
+
+    function drawTrack() {
+      const position = walk.paths[0][step];
+      const first = Math.max(0, position - 5);
+      const track = $('walk-track');
+      track.replaceChildren();
+      for (let x = first; x <= first + 8; x++) {
+        const tick = document.createElement('span');
+        tick.textContent = x === 0 ? '0 (cliff)' : String(x);
+        tick.classList.toggle('edge', x === 0);
+        tick.classList.toggle('at', x === position);
+        track.append(tick);
+      }
+    }
+
+    $('walk-step').addEventListener('click', () => {
+      const path = walk.paths[0];
+      if (step === limit || path[step] === 0) {
+        startWalk();
+        return;
+      }
+      step += 1;
+      const position = path[step];
+      const direction = position < path[step - 1] ? 'left' : 'right';
+      let message = 'Step ' + step + '. He went ' + direction + ', from ' + path[step - 1] + ' to ' + position + '.';
+      if (position === 0) message += ' That’s the edge. This walk is over.';
+      else if (step === limit) message += ' He made it through all 40 steps.';
+      if (position === 0 || step === limit) $('walk-step').textContent = 'Start another walk';
+      $('walk-result').textContent = message;
+      drawTrack();
+    });
+
+    const squares = $('walk-squares');
+    squares.replaceChildren(...Array.from({ length: count }, () => document.createElement('i')));
+    squares.classList.add('waiting');
+    $('batch-run').addEventListener('click', () => {
+      batch = math.simulate({ p, x: start, steps: limit, count });
+      squares.classList.remove('waiting');
+      Array.from(squares.children).forEach((square, i) => {
+        square.classList.toggle('fell', batch.fallTimes[i] !== null);
+      });
+      $('batch-result').textContent = batch.fell + ' out of 100 fell. That’s ' + batch.fell + '% this time. The calculated chance is about 6.1%.';
+      $('batch-run').textContent = 'Run another 100';
+      drawDistance();
+    });
+
+    function drawDistance() {
+      const x = Number($('guide-distance').value);
+      const exact = points[x - 1].y;
+      drawLineChart($('distance-chart'), {
+        width: 440, height: 190,
+        curves: { points }, xMin: 1, xMax: 8, current: x, selectedY: exact,
+        sim: batch ? batch.fallRate : null, simX: start,
+        xTicks: distances.map(value => ({ x: value, label: String(value) })),
+        xLabel: 'Starting distance (steps)', percentAxis: true
+      });
+      $('distance-value').textContent = x + (x === 1 ? ' step' : ' steps');
+      $('distance-result').textContent = 'From ' + x + (x === 1 ? ' step' : ' steps') + ' away his chance of falling by step 40 is ' + percentage(exact) + '.';
+    }
+
+    function readLimit() {
+      const x = Number($('guide-distance').value);
+      const choice = $('guide-limit').value;
+      const forever = choice === 'forever';
+      const n = forever ? limit : Number(choice);
+      return { x, n, forever };
+    }
+
+    function showLimit() {
+      const { x, n, forever } = readLimit();
+      const risk = forever ? math.eventualFall(p, x) : math.firstPassage(p, x, n).total;
+      const when = forever ? 'eventually' : 'by step ' + n;
+      const tooFar = !forever && x > n;
+      let message = 'Starting ' + x + (x === 1 ? ' step' : ' steps') + ' away, his chance of falling ' + when + ' is ' + percentage(risk) + '.';
+      if (tooFar) message += ' He can’t reach the cliff in that many steps.';
+      if (forever) message += ' By step 40 it was ' + percentage(points[x - 1].y) + '. The difference comes from walks where he falls later.';
+      $('limit-result').textContent = message;
+    }
+
+    $('guide-distance').addEventListener('input', () => { drawDistance(); showLimit(); });
+    $('guide-limit').addEventListener('change', showLimit);
+    $('guide-to-lab').addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      Object.assign(state, readLimit(), { p });
+      schedule(true);
+    });
+    startWalk();
+    drawDistance();
+    showLimit();
+  }
+
   bind();
+  bindGuide();
   compute();
 })();

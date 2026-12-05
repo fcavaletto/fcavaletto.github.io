@@ -28,7 +28,7 @@
 <script src="/explorations/drunkards-cliff.js" defer></script>
 </head>
 <body class="resources-page explorations-page cliff-page">
-<a class="skip-link" href="#lab">Skip to the walks</a>
+<a class="skip-link" href="#one-walk">Skip to the first walk</a>
 <header class="site-header">
   <a class="brand" href="/"><span class="monogram" aria-hidden="true">fc<span>.</span></span><span>Federico Cavaletto<span class="brand-sub">AI SAFETY RESEARCH</span></span></a>
   <nav aria-label="Main navigation">
@@ -53,8 +53,59 @@
   <img src="/images/drunkards-cliff.jpg" width="1128" height="752" alt="A man stands unsteadily a few paces from the drop on the left. The path stretches away to his right.">
 </div>
 
-<h2 id="lab" class="lab-heading">Try it</h2>
-<p class="cliff-instructions">He starts four steps away. Press Play to watch, or use Step to follow him one move at a time. Try moving him closer to the edge before you switch from 40 steps to Forever.</p>
+<div class="walk-guide">
+<section aria-labelledby="one-walk">
+  <h2 id="one-walk">Let’s give him four steps of breathing room</h2>
+  <p>The numbers below are distances from the edge. He’s the blue dot on 4. If his first step takes him left, he’ll land on 3. If it takes him right, he’ll land on 5. Go on, give him a step.</p>
+  <div class="guide-figure">
+    <div id="walk-track" aria-hidden="true"></div>
+    <p id="walk-result" role="status">He’s four steps from the edge. We’ll stop if he reaches 0 or takes 40 steps.</p>
+    <button class="button primary" id="walk-step" type="button">Take one step</button>
+  </div>
+</section>
+<section aria-labelledby="many-walks">
+  <h2 id="many-walks">How often does he actually fall?</h2>
+  <p>One walk could go either way. Suppose we put him back on 4 and do it 100 times, giving him up to 40 steps each time. How many of those 100 walks do you reckon will end at the cliff?</p>
+  <div class="guide-figure guide-batch">
+    <div id="walk-squares" aria-hidden="true"></div>
+    <div>
+      <p>Run the batch, then count the filled squares. Each one is a walk where he fell. The empty squares are the walks where he was still on his feet at step 40.</p>
+      <button class="button primary" id="batch-run" type="button">Run 100 walks</button>
+      <p id="batch-result" role="status"></p>
+    </div>
+  </div>
+</section>
+<section aria-labelledby="distance-question">
+  <h2 id="distance-question">What if he starts one step closer?</h2>
+  <p>Keep the same odds and the same 40 steps. Find 4 along the bottom of the chart, then go up to the blue line. Its height tells you his chance of falling from there, about 6%. If you ran the 100 walks above, the orange dot is your result. Run them again and see which one moves.</p>
+  <div class="guide-figure">
+    <div id="distance-chart" class="chart-plot" aria-hidden="true"></div>
+    <label for="guide-distance">Starting distance <output id="distance-value" for="guide-distance">4 steps</output></label>
+    <input type="range" min="1" max="8" value="4" step="1" id="guide-distance">
+    <p id="distance-result" role="status"></p>
+  </div>
+  <p>Try 3, then 2. Each step closer roughly doubles the chance he falls within those 40 steps. It’s quite a difference for one step.</p>
+</section>
+<section aria-labelledby="time-question">
+  <h2 id="time-question">And if we let him keep going?</h2>
+  <p>Leave him at the distance you just picked. If he’s still on his feet after 4 steps, he might fall on the next one, or much later. How much does it matter when we stop counting?</p>
+  <div class="guide-figure">
+    <label for="guide-limit">Count falls within</label>
+    <select id="guide-limit">
+      <option value="4">4 steps</option>
+      <option value="12">12 steps</option>
+      <option value="40" selected>40 steps</option>
+      <option value="forever">Any number of steps</option>
+    </select>
+    <p id="limit-result" role="status"></p>
+  </div>
+  <p>Try removing the limit altogether. With the odds still in his favour, he has a real chance of never coming back to the edge. Now I’d want to know what happens if he’s just as likely to step left as right.</p>
+  <a id="guide-to-lab" class="text-link" href="#lab">Try these settings in the full simulator →</a>
+</section>
+</div>
+
+<h2 id="lab" tabindex="-1" class="lab-heading">The full simulator</h2>
+<p class="cliff-instructions">Try the fair coin (1/2) and switch to Forever. What happens to his chance of falling? You can change the odds, the distance and the step limit independently here. Press Play to watch a few of the walks unfold.</p>
 <div class="lab-grid">
   <div class="stage-card">
     <div id="stage" class="stage"></div>
@@ -165,6 +216,7 @@
 </section>
 
 <h2 class="lab-heading">What changes the odds?</h2>
+<p class="cliff-instructions">Read the first two charts like the distance chart above. Pick a value along the bottom and look up to see the chance of falling. The first chart lets you compare the odds of stepping left, the second compares starting distances. Below them you can see when he fell and where the walkers ended up.</p>
 <ul class="legend" id="legend">
   <li><span class="swatch exact"></span> <span id="legend-exact">Exact, by step 40</span></li>
   <li><span class="swatch horizon" id="legend-horizon-swatch" hidden></span> <span id="legend-horizon" hidden>Exact, by step 2,000</span></li>
@@ -193,6 +245,7 @@
   </article>
   <article class="chart-card">
     <h3 id="chart-pos-title">Where he is after 40 steps</h3>
+    <p class="chart-note">Read distance along the bottom. A taller bar means more walkers ended up at that distance.</p>
     <div id="chart-pos" class="chart-plot"></div>
     <p id="chart-pos-note" class="chart-note"></p>
   </article>

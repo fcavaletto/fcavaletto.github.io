@@ -115,3 +115,29 @@
   .readouts{scroll-margin-top:3.5rem}
 }
 
+
+.walk-guide{max-width:48rem;margin:2.4rem 0 3rem}
+.walk-guide section{padding:1.75rem 0;border-top:1px solid var(--line)}
+.walk-guide h2{font:400 clamp(1.6rem,3vw,2.1rem)/1.15 var(--serif);letter-spacing:-.02em;margin-bottom:.75rem}
+.walk-guide p{max-width:64ch;font-size:1.03rem;line-height:1.65}
+.guide-figure{background:var(--white);border:1px solid var(--line);padding:clamp(.85rem,2.5vw,1.4rem);margin:.95rem 0}
+.guide-figure p,.guide-figure label{font-size:.98rem}
+.guide-figure button,.walk-guide .text-link{margin-top:.7rem}
+.walk-guide .text-link{display:inline-block;color:var(--blue)}
+.guide-figure label{display:block;font-weight:600}
+.guide-figure output{margin-left:.5rem;font-weight:400}
+.guide-figure select{margin:.4rem 0;padding:.55rem;background:var(--white);color:var(--ink);border:1px solid var(--line);font:inherit}
+#walk-track{display:flex;align-items:flex-end;justify-content:space-between;margin:.3rem 0 .75rem;min-height:3.4rem}
+#walk-track span{flex:1;min-width:0;position:relative;text-align:center;padding-top:1rem;border-top:2px solid var(--line);font: .85rem var(--mono)}
+#walk-track span::before{content:'';position:absolute;top:-.3rem;left:50%;height:.55rem;border-left:1px solid var(--muted)}
+#walk-track .at::before{top:-.51rem;width:.95rem;height:.95rem;transform:translateX(-50%);background:var(--blue);border:2px solid var(--white);border-radius:50%;outline:1px solid var(--blue)}
+#walk-track .edge{color:#8e421f;border-color:#a96138}
+#walk-track .edge.at::before{background:#a96138;outline-color:#a96138}
+.guide-batch{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:center}
+#walk-squares{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:clamp(7.5rem,15vw,10rem)}
+#walk-squares i{aspect-ratio:1;border:1px solid #899285;border-radius:2px}
+#walk-squares .fell{background:#a0522b;border-color:#a0522b}
+#walk-squares.waiting{opacity:.35}
+#batch-result:not(:empty){margin-top:.65rem}
+#distance-chart{min-height:0;margin:0 0 .75rem}
+@media(max-width:550px){.guide-batch{grid-template-columns:1fr}}
