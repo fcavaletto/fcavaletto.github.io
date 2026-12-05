@@ -1,4 +1,4 @@
-.cliff{padding-top:3rem;padding-bottom:4.5rem}
+.cliff.wrap{width:100%;max-width:84rem;padding:3rem clamp(1rem,3vw,2.5rem) 4.5rem;margin-inline:auto}
 .cliff h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.5rem,5vw,3.75rem);line-height:1.08;letter-spacing:-.03em;max-width:16ch}
 .crumb{margin-bottom:.8rem}
 .crumb .text-link{color:var(--blue);font-size:.95rem}
@@ -11,34 +11,21 @@
 @media(max-width:750px){.cliff-intro{grid-template-columns:1fr}}
 .lab-heading{font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,3vw,2.15rem);letter-spacing:-.02em;margin:2.4rem 0 1rem}
 
-.lab-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(17rem,.85fr);gap:1.25rem;align-items:start}
-.stage-card,.controls,.chart-card,.notice,.readouts{background:var(--white);border:1px solid var(--line)}
-.stage-card{padding:.85rem .85rem 1rem}
+.chart-card,.notice,.readouts{background:var(--white);border:1px solid var(--line)}
 .stage{min-height:16rem}
 .stage svg{display:block;width:100%;height:auto}
 .stage-status{margin-top:.7rem;font-size:.98rem;line-height:1.55;color:#2c3428}
 .stage-legend{margin-top:.35rem}
 
-.controls{padding:1rem 1rem 1.1rem;display:flex;flex-direction:column;gap:1rem}
 .control{display:flex;flex-direction:column;gap:.35rem}
 .control-line{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem}
-.control label,.control-line label,.horizon-label{font-size:.95rem;font-weight:500}
+.control label,.control-line label{font-size:.95rem;font-weight:500}
 .control-help{font-size:.85rem;line-height:1.5;color:#3e493c}
 .p-text{width:5.5rem;border:1px solid var(--line);background:var(--paper);border-radius:3px;padding:.35rem .45rem;text-align:right;font-variant-numeric:tabular-nums}
 .slider-scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.72rem;color:#3e493c;margin-top:-.15rem}
-.drift-label{font-family:var(--mono);font-size:.78rem;letter-spacing:0;text-transform:none;color:var(--blue)}
-.drift-label.toward{color:#6e3e22}
-.drift-label.away{color:var(--green)}
 .cliff-page input[type="range"]{width:100%;accent-color:var(--blue);height:1.75rem;margin:0}
 .cliff-page .filter-chips{margin-top:.15rem}
 .cliff-page .chip{font-size:.875rem;min-height:44px;padding:.4rem .7rem}
-.cliff-page .segmented{margin-top:0}
-.cliff-page .segmented button{font-size:.9rem;min-height:44px;padding:.5rem .35rem}
-.stepper{display:flex;align-items:center;gap:.4rem}
-.stepper button{width:44px;height:44px;border:1px solid var(--line);border-radius:3px;background:var(--paper);font-size:1.25rem;line-height:1}
-.stepper button:hover{background:#e9ecdf}
-.stepper input{width:5rem;height:44px;border:1px solid var(--line);background:var(--paper);border-radius:3px;text-align:center;font-size:1rem}
-.stepper.is-disabled{opacity:.45}
 .transport{display:flex;flex-wrap:wrap;gap:.45rem}
 .cliff-page .button{gap:.4rem;justify-content:center;font-size:.9rem;min-height:44px;padding:.55rem .8rem}
 .cliff-page button:disabled{opacity:.4}
@@ -103,13 +90,12 @@
 .cliff .post-back a:hover{text-decoration:underline;text-underline-offset:.16em}
 
 @media(max-width:900px){
-  .lab-grid{grid-template-columns:1fr}
   .chart-grid{grid-template-columns:1fr}
   .readouts{grid-template-columns:1fr}
   .readout + .readout{border-left:0;border-top:1px solid var(--line)}
 }
 @media(max-width:650px){
-  .cliff{padding-top:1.6rem}
+  .cliff.wrap{padding-top:1.6rem}
   .try-list li{align-items:flex-start;flex-direction:column;gap:.2rem}
   .stage{min-height:12rem}
   .readouts{scroll-margin-top:3.5rem}
@@ -140,7 +126,7 @@
 #walk-squares.waiting{opacity:.35}
 #batch-result:not(:empty){margin-top:.65rem}
 #distance-chart{min-height:0;margin:1rem 0 .75rem}
-.cliff > :is(.walk-guide,.math-block,.lab-heading,.cliff-instructions,.readout-note,.notice,#legend,.post-back){max-width:46rem;margin-inline:auto}
+.cliff > :is(.walk-guide,.math-block,.lab-heading,.cliff-instructions,.readout-note,.notice,#legend,.post-back){max-width:none;margin-inline:auto}
 .guide-figure .guide-probability{margin-bottom:1rem}
 .guide-batch .guide-probability{grid-column:1/-1;margin-bottom:0}
 .guide-probability input[type="range"]{display:block}
@@ -149,3 +135,21 @@
 .guide-sample::before{content:'';display:inline-block;width:.65em;height:.65em;border-radius:50%;background:#a96138;margin-right:.45em}
 #distance-result{font-weight:600}
 @media(max-width:550px){.guide-batch{grid-template-columns:1fr}}
+
+.scenario-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(12rem,.7fr);gap:clamp(1rem,3vw,2.5rem);align-items:start}
+.scenario-settings .guide-probability{margin:0}
+.scenario-settings .control{gap:0;min-width:0}
+.scenario-settings select{width:100%}
+.simulator{margin-inline:auto}
+.simulator .stage{max-width:52rem;min-height:0;margin-inline:auto}
+.simulator .stage-status{margin-bottom:.5rem}
+.simulator .transport{gap:.5rem}
+.simulator .control-help:empty{display:none}
+.simulator summary{cursor:pointer;color:var(--blue)}
+.exact-odds{margin-top:.45rem}
+.exact-odds label{margin:.65rem 0 .25rem}
+.simulator #n-input{padding:.45rem;width:6rem}
+.playback-settings{margin-top:1rem;border-top:1px solid var(--line);padding-top:.75rem}
+.playback-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.7rem}
+#limit-result{margin-top:.8rem}
+@media(max-width:750px){.scenario-settings,.playback-grid{grid-template-columns:1fr}}

@@ -15,7 +15,8 @@
     x: 4,
     n: 40,
     forever: false,
-    count: 200,
+    customLimit: false,
+    count: 100,
     speed: 8,
     fallView: 'mass',
     playing: false,
@@ -46,20 +47,22 @@
     return (Math.round(p * 1000) / 1000).toFixed(3);
   }
 
-  function formatProb(p) {
-    if (p == null || Number.isNaN(p)) return '—';
-    if (p > 1 && p < 1 + 1e-6) p = 1;
-    if (p < 0 && p > -1e-6) p = 0;
-    if (Math.abs(p) < 5e-8) return '0';
-    if (Math.abs(p - 1) < 5e-8) return '1';
-    const fractions = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 6], [5, 6], [1, 8], [3, 8], [5, 8], [7, 8], [1, 9], [1, 16], [1, 27], [1, 32]];
-    for (let i = 0; i < fractions.length; i++) {
-      const a = fractions[i][0];
-      const b = fractions[i][1];
-      if (Math.abs(p - a / b) < 1e-8) return a + '/' + b;
-    }
-    if (p < 0.0005) return '< 0.001';
-    return p.toFixed(3);
+  function formatProb(value) {
+    if (value == null || !Number.isFinite(value)) return '—';
+    const prob = clamp(value, 0, 1);
+    if (prob > 0 && prob < 0.0005) return '< 0.1%';
+    if (prob > 0.9995 && prob < 1 - 1e-12) return '> 99.9%';
+    return (100 * prob).toFixed(1) + '%';
+  }
+
+  function rightLabel(q, withPercent = false) {
+    const fraction = formatP(q);
+    if (fraction.includes('/')) return withPercent ? fraction + ' (' + formatProb(q) + ')' : fraction;
+    return formatProb(q);
+  }
+
+  function distanceLabel(x) {
+    return x + (x === 1 ? ' step' : ' steps');
   }
 
   function formatSteps(v) {
@@ -74,13 +77,10 @@
   }
 
   function parseP(text) {
-    const t = String(text).trim();
-    if (t === '1/2' || t === '.5' || t === '0.5') return 0.5;
-    if (t === '1/3') return 1 / 3;
-    if (t === '2/3') return 2 / 3;
-    const v = Number(t);
-    if (!Number.isFinite(v)) return null;
-    return clamp(v, 0, 1);
+    const parts = String(text).trim().split('/');
+    if (parts.length > 2 || parts.some(part => part.trim() === '')) return null;
+    const value = Number(parts[0]) / (parts.length === 2 ? Number(parts[1]) : 1);
+    return Number.isFinite(value) && value >= 0 && value <= 1 ? value : null;
   }
 
   function horizon() {
@@ -102,44 +102,35 @@
   }
 
   function pChips() {
-    const buttons = document.querySelectorAll('[data-p]');
+    const buttons = document.querySelectorAll('[data-right]');
     buttons.forEach((button) => {
-      const value = parseP(button.getAttribute('data-p'));
-      const on = value != null && Math.abs(value - state.p) < 1e-10;
+      const value = parseP(button.getAttribute('data-right'));
+      const on = value != null && Math.abs(value - (1 - state.p)) < 1e-10;
       button.classList.toggle('active', on);
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
 
   function syncControls() {
-    const slider = $('p-slider');
-    const text = $('p-text');
-    if (document.activeElement !== slider) slider.value = String(state.p);
-    if (document.activeElement !== text) text.value = formatP(state.p);
-    slider.setAttribute('aria-valuetext', formatP(state.p));
-    $('q-readout').textContent = formatP(1 - state.p);
-    const reg = math.regime(state.p);
-    const drift = $('drift-label');
-    drift.className = 'drift-label' + (reg === 'fair' ? '' : ' ' + reg);
-    drift.textContent = reg === 'toward' ? 'More likely to step left' : reg === 'away' ? 'More likely to step right' : 'A fair coin';
+    const q = 1 - state.p;
+    $('sim-right').value = String(Math.round(300 * q));
+    const label = rightLabel(q, true);
+    $('sim-right').setAttribute('aria-valuetext', label);
+    $('sim-right-value').textContent = label;
+    if (document.activeElement !== $('right-text')) {
+      const fraction = formatP(q);
+      $('right-text').value = fraction.includes('/') ? fraction : String(Number(q.toPrecision(14)));
+    }
     pChips();
-
-    if (document.activeElement !== $('x-input')) $('x-input').value = String(state.x);
-    if (document.activeElement !== $('n-input')) $('n-input').value = String(state.n);
-    $('x-dec').disabled = state.x <= 1;
-    $('x-inc').disabled = state.x >= 40;
-    $('n-dec').disabled = state.forever || state.n <= 1;
-    $('n-inc').disabled = state.forever || state.n >= 400;
-    $('n-input').disabled = state.forever;
-    $('n-stepper').classList.toggle('is-disabled', state.forever);
-
-    $('mode-finite').classList.toggle('selected', !state.forever);
-    $('mode-forever').classList.toggle('selected', state.forever);
-    $('mode-finite').setAttribute('aria-pressed', state.forever ? 'false' : 'true');
-    $('mode-forever').setAttribute('aria-pressed', state.forever ? 'true' : 'false');
+    $('sim-distance').value = String(state.x);
+    $('sim-distance-value').textContent = distanceLabel(state.x);
+    $('sim-distance').setAttribute('aria-valuetext', distanceLabel(state.x));
+    $('sim-limit').value = state.forever ? 'forever' : state.customLimit ? 'custom' : String(state.n);
+    $('custom-limit').hidden = !state.customLimit || state.forever;
+    $('n-input').value = String(state.n);
     $('n-help').textContent = state.forever
-      ? 'The exact answer allows unlimited steps. The simulation stops at step ' + formatInt(HORIZON) + '.'
-      : 'The walk ends after ' + state.n + (state.n === 1 ? ' step' : ' steps') + '. He needs at least ' + state.x + (state.x === 1 ? ' step' : ' steps') + ' to reach the cliff.';
+      ? 'The calculated chance allows any number of steps. We stop the simulated walks at step ' + formatInt(HORIZON) + '.'
+      : '';
 
     $('count-readout').textContent = String(state.count);
     $('speed-readout').textContent = state.speed + ' steps a second';
@@ -158,20 +149,21 @@
   function curveP(forever, steps) {
     const xs = [];
     for (let i = 0; i <= 100; i++) xs.push(i / 100);
-    xs.push(state.p);
+    xs.push(1 - state.p);
     xs.sort((a, b) => a - b);
     const points = [];
     const horizonPoints = [];
     let prev = null;
     for (let i = 0; i < xs.length; i++) {
-      const p = xs[i];
-      if (prev != null && Math.abs(p - prev) < 1e-12) continue;
-      prev = p;
+      const q = xs[i];
+      const p = 1 - q;
+      if (prev != null && Math.abs(q - prev) < 1e-12) continue;
+      prev = q;
       points.push({
-        x: p,
+        x: q,
         y: forever ? math.eventualFall(p, state.x) : math.firstPassage(p, state.x, steps).total
       });
-      if (forever) horizonPoints.push({ x: p, y: math.firstPassage(p, state.x, HORIZON).total });
+      if (forever) horizonPoints.push({ x: q, y: math.firstPassage(p, state.x, HORIZON).total });
     }
     return { points, horizonPoints };
   }
@@ -277,7 +269,7 @@
       $('sim-mean-label').textContent = 'This batch, average ' + within;
       $('exact-still-label').textContent = 'Exact, still walking after ' + state.n + ' steps';
       $('sim-still-label').textContent = 'This batch, still walking';
-      $('readout-note').textContent = 'Blue is the calculated result. Orange is what happened in these ' + formatInt(state.count) + ' walks. Press New walks to run another batch with the same odds.';
+      $('readout-note').textContent = 'Blue is the calculated result. Orange is what happened in these ' + formatInt(state.count) + ' walks. Choose Run another batch to see how much the result varies.';
     }
   }
 
@@ -298,12 +290,12 @@
     } else if (state.p === 1) {
       paragraphs.push('Every step takes him closer. Count how many steps he starts from the edge and you know exactly when he’ll fall.');
     } else if (reg === 'toward') {
-      paragraphs.push('He’s more likely to step towards the cliff. Moving him farther back buys him time, but wherever you start him, his chance of eventually falling is 1.');
+      paragraphs.push('He’s more likely to step towards the cliff. Moving him farther back buys him time, but wherever you start him, his chance of eventually falling is 100%.');
     } else if (reg === 'away') {
       paragraphs.push('He’s more likely to step away. Each extra step you put between him and the edge multiplies his chance of eventually falling by ' + formatP(state.p) + ' ÷ ' + formatP(1 - state.p) + '.');
     } else {
       title = 'Hang on, even with a fair coin?';
-      paragraphs.push('Yes. From any finite distance he eventually falls with probability 1. But ask how long that takes on average and the answer is infinite. Try the 40-step limit and see how many walks are still going when you stop.');
+      paragraphs.push('Yes. From any finite distance he eventually falls with probability 100%. But ask how long that takes on average and the answer is infinite. Try the 40-step limit and see how many walks are still going when you stop.');
     }
     $('notice-title').textContent = title;
     paragraphs.forEach((text) => {
@@ -316,7 +308,7 @@
   function renderRightNow() {
     const distance = state.x === 1 ? 'one step' : state.x + ' steps';
     const eventual = formatProb(state.exact.eventual);
-    let summary = 'With your settings he starts ' + distance + ' away and steps left with probability ' + formatP(state.p) + '.';
+    let summary = 'With your settings he starts ' + distance + ' away and steps right with probability ' + rightLabel(1 - state.p) + '.';
     if (!state.forever) {
       summary += ' His chance of falling by step ' + state.n + ' is ' + formatProb(state.exact.fp.total) + '.';
     }
@@ -324,7 +316,7 @@
   }
 
   function announce() {
-    const text = 'Chance of a step toward the cliff, ' + formatP(state.p)
+    const text = 'Chance of stepping right, ' + rightLabel(1 - state.p)
       + '. He starts ' + state.x + ' steps away. '
       + (state.forever ? 'The walk is not stopped. ' : 'He gets ' + state.n + ' steps. ')
       + 'Exact chance he has fallen: ' + formatProb(exactFallDisplay())
@@ -343,27 +335,29 @@
     if (forever) $('legend-horizon').textContent = 'Exact, by step ' + formatInt(HORIZON);
 
     const when = forever ? 'eventually' : 'by step ' + state.n;
-    $('chart-p-title').textContent = 'Chance of falling ' + when + ', by chance of stepping left';
-    $('chart-x-title').textContent = 'Chance of falling ' + when + ', by starting distance';
+    const yLabel = 'Chance of falling ' + when;
+    $('chart-p-title').textContent = 'What if he’s more likely to step right?';
+    $('chart-x-title').textContent = 'What if he starts farther away?';
 
     drawLineChart($('chart-p'), {
       curves: state.curves.p,
       xMin: 0,
       xMax: 1,
-      current: state.p,
+      current: 1 - state.p,
       sim: state.sim.fallRate,
       xTicks: [
-        { x: 0, label: '0' },
-        { x: 0.5, label: '1/2' },
-        { x: 1, label: '1' }
+        { x: 0, label: '0%' },
+        { x: 0.5, label: '50%' },
+        { x: 1, label: '100%' }
       ],
-      xLabel: 'p'
+      xLabel: 'Chance of stepping right', yLabel, percentAxis: true,
+      width: Math.max(240, $('chart-p').clientWidth), height: 230
     });
     const xCurve = state.curves.x;
-    const xTicks = [];
-    const tick = xCurve.maxX > 16 ? 4 : 2;
-    for (let x = 1; x <= xCurve.maxX; x += tick) xTicks.push({ x, label: String(x) });
-    if (xTicks[xTicks.length - 1].x !== xCurve.maxX) xTicks.push({ x: xCurve.maxX, label: String(xCurve.maxX) });
+    const xTicks = Array.from({ length: 5 }, (_, i) => {
+      const x = Math.max(1, Math.round(xCurve.maxX * i / 4));
+      return { x, label: String(x) };
+    });
     drawLineChart($('chart-x'), {
       curves: xCurve,
       xMin: 1,
@@ -371,7 +365,8 @@
       current: state.x,
       sim: state.sim.fallRate,
       xTicks,
-      xLabel: 'x'
+      xLabel: 'Starting distance (steps)', yLabel, percentAxis: true,
+      width: Math.max(240, $('chart-x').clientWidth), height: 230
     });
 
     const pExact = forever ? math.eventualFall(state.p, state.x) : math.firstPassage(state.p, state.x, state.n).total;
@@ -384,7 +379,7 @@
   }
 
   function lineNote(which, exact) {
-    const here = which === 'p' ? 'At p = ' + formatP(state.p) : 'At x = ' + state.x;
+    const here = which === 'p' ? 'With a ' + rightLabel(1 - state.p) + ' chance of stepping right' : 'Starting ' + distanceLabel(state.x) + ' away';
     if (!state.forever) {
       return here + ', the chance is ' + formatProb(exact) + '. The orange dot shows the fraction who fell in this batch.';
     }
@@ -440,7 +435,7 @@
   }
 
   function conditionalNote(fp) {
-    let text = 'Among the walks that fall by step ' + state.n + ', how many fall at each time? The blue bars add up to 1.';
+    let text = 'Among the walks that fall by step ' + state.n + ', how many fall at each time? The blue bars add up to 100%.';
     if (state.sim.fell) text += ' The dots show the timing of the ' + state.sim.fell + ' simulated falls.';
     else text += ' Nobody fell in this batch, so there are no orange dots.';
     return text;
@@ -463,8 +458,7 @@
 
     const lead = document.createElement('p');
     lead.className = 'forever-lead';
-    if (reg === 'away') lead.textContent = 'His chance of eventually falling is (p/q)^x, or ' + formatProb(eventual) + '.';
-    else lead.textContent = 'His chance of eventually falling is ' + formatProb(eventual) + '.';
+    lead.textContent = 'His chance of eventually falling is ' + formatProb(eventual) + '.';
     host.append(lead);
 
     const bar = document.createElement('div');
@@ -483,9 +477,7 @@
     list.className = 'mass-list';
     addMass(list, 'Fallen by step ' + formatInt(HORIZON), formatProb(byStop) + ' exact. This batch: ' + formatProb(state.sim.fallRate) + '.');
     addMass(list, 'Falls after that step', formatProb(later) + ' exact.');
-    addMass(list, 'Never falls', reg === 'away'
-      ? formatProb(never) + ', or 1 − (p/q)^x.'
-      : formatProb(never) + '. When p is 1/2 or more, this share is 0.');
+    addMass(list, 'Never falls', formatProb(never) + '.');
     host.append(list);
 
     const note = document.createElement('p');
@@ -593,7 +585,7 @@
     host.replaceChildren();
     const w = spec.width || 640;
     const h = spec.height || 250;
-    const m = { l: 46, r: 16, t: spec.yLabel ? 34 : 14, b: 48 };
+    const m = { l: 48, r: 26, t: spec.yLabel ? 34 : 14, b: 48 };
     const svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, 'aria-hidden': 'true' });
     const plotW = w - m.l - m.r;
     const plotH = h - m.t - m.b;
@@ -642,7 +634,7 @@
     spec.xTicks.forEach((tick) => {
       const base = h - m.b;
       svg.append(svgEl('line', { x1: X(tick.x), x2: X(tick.x), y1: base, y2: base + 4, stroke: INK }));
-      svg.append(svgText(X(tick.x), base + 18, tick.label, {
+      svg.append(svgText(X(tick.x), base + 20, tick.label, {
         'text-anchor': 'middle', fill: INK, 'font-size': '12'
       }));
     });
@@ -927,11 +919,6 @@
     syncControls();
   }
 
-  function setForever(on) {
-    state.forever = on;
-    schedule(true);
-  }
-
   function scrollToReadouts() {
     const node = $('readouts');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -940,48 +927,43 @@
   }
 
   function bind() {
-    $('p-slider').addEventListener('input', () => {
-      state.p = clamp(Number($('p-slider').value), 0, 1);
-      if (document.activeElement !== $('p-text')) $('p-text').value = formatP(state.p);
-      $('q-readout').textContent = formatP(1 - state.p);
+    $('sim-right').addEventListener('input', () => {
+      state.p = 1 - Number($('sim-right').value) / 300;
+      syncControls();
       schedule(false);
     });
-    $('p-text').addEventListener('change', () => {
-      const parsed = parseP($('p-text').value);
-      if (parsed == null) {
-        $('p-text').value = formatP(state.p);
+    $('right-text').addEventListener('change', () => {
+      const q = parseP($('right-text').value);
+      if (q == null) {
+        $('right-text').value = String(Number((1 - state.p).toPrecision(14)));
         return;
       }
-      state.p = parsed;
+      state.p = 1 - q;
       schedule(true);
     });
-    document.querySelectorAll('[data-p]').forEach((button) => {
+    document.querySelectorAll('[data-right]').forEach(button => {
       button.addEventListener('click', () => {
-        state.p = parseP(button.getAttribute('data-p'));
+        state.p = 1 - parseP(button.dataset.right);
         schedule(true);
       });
     });
-
-    function bindInt(input, key, lo, hi) {
-      input.addEventListener('change', () => {
-        const v = parseInt(input.value, 10);
-        if (!Number.isInteger(v)) {
-          input.value = String(state[key]);
-          return;
-        }
-        state[key] = clamp(v, lo, hi);
-        schedule(true);
-      });
-    }
-    bindInt($('x-input'), 'x', 1, 40);
-    bindInt($('n-input'), 'n', 1, 400);
-    $('x-dec').addEventListener('click', () => { state.x = Math.max(1, state.x - 1); schedule(true); });
-    $('x-inc').addEventListener('click', () => { state.x = Math.min(40, state.x + 1); schedule(true); });
-    $('n-dec').addEventListener('click', () => { if (!state.forever) { state.n = Math.max(1, state.n - 1); schedule(true); } });
-    $('n-inc').addEventListener('click', () => { if (!state.forever) { state.n = Math.min(400, state.n + 1); schedule(true); } });
-
-    $('mode-finite').addEventListener('click', () => setForever(false));
-    $('mode-forever').addEventListener('click', () => setForever(true));
+    $('sim-distance').addEventListener('input', () => {
+      state.x = Number($('sim-distance').value);
+      syncControls();
+      schedule(false);
+    });
+    $('sim-limit').addEventListener('change', () => {
+      const choice = $('sim-limit').value;
+      state.forever = choice === 'forever';
+      state.customLimit = choice === 'custom';
+      if (!state.customLimit && !state.forever) state.n = Number(choice);
+      schedule(true);
+    });
+    $('n-input').addEventListener('change', () => {
+      const value = $('n-input').valueAsNumber;
+      if (Number.isFinite(value)) state.n = clamp(Math.round(value), 1, 400);
+      schedule(true);
+    });
     $('count-slider').addEventListener('input', () => {
       state.count = Number($('count-slider').value);
       $('count-readout').textContent = String(state.count);
@@ -1015,15 +997,14 @@
     });
 
     let lastWidth = 0;
-    const stage = $('stage');
     if (window.ResizeObserver) {
       const observer = new ResizeObserver((entries) => {
         const width = entries[0].contentRect.width;
         if (Math.abs(width - lastWidth) < 2) return;
         lastWidth = width;
-        if (state.sim) drawStage();
+        if (state.sim) renderCharts();
       });
-      observer.observe(stage);
+      observer.observe($('chart-p'));
     }
   }
 
@@ -1034,13 +1015,6 @@
     const distances = Array.from({ length: 8 }, (_, i) => i + 1);
     // Three ticks per percentage point keeps 1/3 and 2/3 exactly selectable.
     const rightChance = name => Number($(name + '-right').value) / 300;
-    const percentOne = value => (100 * value).toFixed(1) + '%';
-    function rightLabel(q, withPercent = false) {
-      if (q === 2 / 3) return withPercent ? '2/3 (66.7%)' : '2/3';
-      if (q === 1 / 3) return withPercent ? '1/3 (33.3%)' : '1/3';
-      return percentOne(q);
-    }
-    const percentage = value => (100 * value).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + '%';
     let batch = null;
     let position = start;
     let step = 0;
@@ -1095,7 +1069,7 @@
       Array.from(squares.children).forEach((square, i) => {
         square.classList.toggle('fell', batch.fallTimes[i] !== null);
       });
-      $('batch-result').textContent = batch.fell + ' out of 100 fell. That’s ' + batch.fell + '% this time. The calculated chance is ' + percentOne(math.firstPassage(p, start, limit).total) + '.';
+      $('batch-result').textContent = batch.fell + ' out of 100 fell. That’s ' + batch.fell + '% this time. The calculated chance is ' + formatProb(math.firstPassage(p, start, limit).total) + '.';
       $('batch-run').textContent = 'Run another 100';
       drawDistance();
     });
@@ -1117,29 +1091,36 @@
         xLabel: 'Starting distance (steps)', yLabel: 'Chance of falling by step 40', percentAxis: true
       });
       $('distance-value').textContent = x + (x === 1 ? ' step' : ' steps');
-      $('distance-result').textContent = 'From ' + x + (x === 1 ? ' step' : ' steps') + ' away, with a ' + rightLabel(q) + ' chance of stepping right, his chance of falling by step 40 is ' + percentOne(exact) + '.';
+      $('distance-result').textContent = 'From ' + x + (x === 1 ? ' step' : ' steps') + ' away, with a ' + rightLabel(q) + ' chance of stepping right, his chance of falling by step 40 is ' + formatProb(exact) + '.';
     }
 
     function readLimit() {
-      const x = Number($('guide-distance').value);
+      const x = Number($('time-distance').value);
       const choice = $('guide-limit').value;
       const forever = choice === 'forever';
       const n = forever ? limit : Number(choice);
-      return { x, n, forever, p: 1 - rightChance('distance') };
+      return { x, n, forever, p: 1 - rightChance('time'), customLimit: false };
     }
 
-    function showLimit() {
-      const { x, n, forever, p } = readLimit();
+    function showLimit(carryToSimulator = false) {
+      const settings = readLimit();
+      const { x, n, forever, p } = settings;
+      $('time-distance-value').textContent = distanceLabel(x);
       const risk = forever ? math.eventualFall(p, x) : math.firstPassage(p, x, n).total;
       const when = forever ? 'eventually' : 'by step ' + n;
       const tooFar = !forever && x > n;
-      let message = 'Starting ' + x + (x === 1 ? ' step' : ' steps') + ' away, his chance of falling ' + when + ' is ' + percentage(risk) + '.';
+      let message = 'Starting ' + x + (x === 1 ? ' step' : ' steps') + ' away, with a ' + rightLabel(1 - p) + ' chance of stepping right, his chance of falling ' + when + ' is ' + formatProb(risk) + '.';
       if (tooFar) message += ' He can’t reach the cliff in that many steps.';
-      if (forever) message += ' By step 40 it was ' + percentage(math.firstPassage(p, x, limit).total) + '. The difference comes from walks where he falls later.';
+      if (forever) message += ' By step 40 it was ' + formatProb(math.firstPassage(p, x, limit).total) + '.';
       $('limit-result').textContent = message;
+      if (carryToSimulator) {
+        Object.assign(state, settings);
+        syncControls();
+        schedule(false);
+      }
     }
 
-    for (const name of ['walk', 'batch', 'distance']) {
+    for (const name of ['walk', 'batch', 'distance', 'time']) {
       const slider = $(name + '-right');
       slider.addEventListener('input', () => {
         const label = rightLabel(rightChance(name), true);
@@ -1152,18 +1133,14 @@
           $('batch-run').textContent = 'Run 100 walks';
           $('batch-result').textContent = 'Ready to run with the new odds.';
         }
-        if (name !== 'walk') drawDistance();
-        if (name === 'distance') showLimit();
+        if (name === 'batch' || name === 'distance') drawDistance();
+        if (name === 'time') showLimit(true);
       });
     }
     if (window.ResizeObserver) new ResizeObserver(drawDistance).observe($('distance-chart'));
-    $('guide-distance').addEventListener('input', () => { drawDistance(); showLimit(); });
-    $('guide-limit').addEventListener('change', showLimit);
-    $('guide-to-lab').addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      Object.assign(state, readLimit());
-      schedule(true);
-    });
+    $('guide-distance').addEventListener('input', drawDistance);
+    $('time-distance').addEventListener('input', () => showLimit(true));
+    $('guide-limit').addEventListener('change', () => showLimit(true));
     startWalk();
     drawDistance();
     showLimit();
