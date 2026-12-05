@@ -593,20 +593,24 @@
     host.replaceChildren();
     const w = spec.width || 640;
     const h = spec.height || 250;
-    const m = { l: 46, r: 14, t: 14, b: 36 };
+    const m = { l: 46, r: 16, t: spec.yLabel ? 34 : 14, b: 48 };
     const svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, 'aria-hidden': 'true' });
     const plotW = w - m.l - m.r;
     const plotH = h - m.t - m.b;
     const X = (x) => m.l + ((x - spec.xMin) / (spec.xMax - spec.xMin || 1)) * plotW;
     const Y = (y) => m.t + (1 - clamp(y, 0, 1)) * plotH;
 
-    [0, 0.5, 1].forEach((tick) => {
+    if (spec.yLabel) {
+      svg.append(svgText(m.l, 16, spec.yLabel, { fill: INK, 'font-size': 14 }));
+    }
+    const yTicks = spec.percentAxis ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.5, 1];
+    yTicks.forEach((tick) => {
       svg.append(svgEl('line', {
         x1: m.l, x2: w - m.r, y1: Y(tick), y2: Y(tick),
-        stroke: LINE, 'stroke-width': 1
+        stroke: tick === 0 ? INK : LINE, 'stroke-width': 1
       }));
       svg.append(svgText(m.l - 8, Y(tick) + 4, spec.percentAxis ? (100 * tick) + '%' : formatProb(tick), {
-        'text-anchor': 'end', fill: INK, 'font-size': '12', 'font-family': 'Georgia, serif'
+        'text-anchor': 'end', fill: INK, 'font-size': '12'
       }));
     });
 
@@ -636,12 +640,15 @@
     }
 
     spec.xTicks.forEach((tick) => {
-      svg.append(svgText(X(tick.x), h - 12, tick.label, {
-        'text-anchor': 'middle', fill: INK, 'font-size': '12', 'font-family': 'Georgia, serif'
+      const base = h - m.b;
+      svg.append(svgEl('line', { x1: X(tick.x), x2: X(tick.x), y1: base, y2: base + 4, stroke: INK }));
+      svg.append(svgText(X(tick.x), base + 18, tick.label, {
+        'text-anchor': 'middle', fill: INK, 'font-size': '12'
       }));
     });
-    svg.append(svgText(m.l, h - 2, spec.xLabel, {
-      fill: INK, 'font-size': '12', 'font-family': 'Georgia, Times New Roman, serif', 'font-style': 'italic'
+    svg.append(svgText(m.l + plotW / 2, h - 5, spec.xLabel, {
+      'text-anchor': 'middle',
+      fill: INK, 'font-size': '14'
     }));
     host.append(svg);
   }
@@ -1021,19 +1028,25 @@
   }
 
   function bindGuide() {
-    const p = 1 / 3;
     const start = 4;
     const limit = 40;
     const count = 100;
     const distances = Array.from({ length: 8 }, (_, i) => i + 1);
-    const points = distances.map(x => ({ x, y: math.firstPassage(p, x, limit).total }));
+    // Three ticks per percentage point keeps 1/3 and 2/3 exactly selectable.
+    const rightChance = name => Number($(name + '-right').value) / 300;
+    const percentOne = value => (100 * value).toFixed(1) + '%';
+    function rightLabel(q, withPercent = false) {
+      if (q === 2 / 3) return withPercent ? '2/3 (66.7%)' : '2/3';
+      if (q === 1 / 3) return withPercent ? '1/3 (33.3%)' : '1/3';
+      return percentOne(q);
+    }
     const percentage = value => (100 * value).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + '%';
     let batch = null;
-    let walk;
+    let position = start;
     let step = 0;
 
     function startWalk() {
-      walk = math.simulate({ p, x: start, steps: limit, count: 1, pathCount: 1 });
+      position = start;
       step = 0;
       $('walk-result').textContent = 'He’s four steps from the edge. We’ll stop if he reaches 0 or takes 40 steps.';
       $('walk-step').textContent = 'Take one step';
@@ -1041,7 +1054,6 @@
     }
 
     function drawTrack() {
-      const position = walk.paths[0][step];
       const first = Math.max(0, position - 5);
       const track = $('walk-track');
       track.replaceChildren();
@@ -1054,16 +1066,17 @@
       }
     }
 
+    $('walk-reset').addEventListener('click', startWalk);
     $('walk-step').addEventListener('click', () => {
-      const path = walk.paths[0];
-      if (step === limit || path[step] === 0) {
+      if (step === limit || position === 0) {
         startWalk();
         return;
       }
       step += 1;
-      const position = path[step];
-      const direction = position < path[step - 1] ? 'left' : 'right';
-      let message = 'Step ' + step + '. He went ' + direction + ', from ' + path[step - 1] + ' to ' + position + '.';
+      const previous = position;
+      position += Math.random() < 1 - rightChance('walk') ? -1 : 1;
+      const direction = position < previous ? 'left' : 'right';
+      let message = 'Step ' + step + '. He went ' + direction + ', from ' + previous + ' to ' + position + '.';
       if (position === 0) message += ' That’s the edge. This walk is over.';
       else if (step === limit) message += ' He made it through all 40 steps.';
       if (position === 0 || step === limit) $('walk-step').textContent = 'Start another walk';
@@ -1075,28 +1088,36 @@
     squares.replaceChildren(...Array.from({ length: count }, () => document.createElement('i')));
     squares.classList.add('waiting');
     $('batch-run').addEventListener('click', () => {
+      const q = rightChance('batch');
+      const p = 1 - q;
       batch = math.simulate({ p, x: start, steps: limit, count });
       squares.classList.remove('waiting');
       Array.from(squares.children).forEach((square, i) => {
         square.classList.toggle('fell', batch.fallTimes[i] !== null);
       });
-      $('batch-result').textContent = batch.fell + ' out of 100 fell. That’s ' + batch.fell + '% this time. The calculated chance is about 6.1%.';
+      $('batch-result').textContent = batch.fell + ' out of 100 fell. That’s ' + batch.fell + '% this time. The calculated chance is ' + percentOne(math.firstPassage(p, start, limit).total) + '.';
       $('batch-run').textContent = 'Run another 100';
       drawDistance();
     });
 
     function drawDistance() {
       const x = Number($('guide-distance').value);
+      const q = rightChance('distance');
+      const points = distances.map(x => ({ x, y: math.firstPassage(1 - q, x, limit).total }));
       const exact = points[x - 1].y;
+      const matchingBatch = batch && q === rightChance('batch');
+      const sample = $('distance-sample');
+      sample.hidden = !matchingBatch;
+      sample.textContent = matchingBatch ? 'The orange dot is your batch from position 4. In those 100 walks, ' + batch.fell + ' fell.' : '';
       drawLineChart($('distance-chart'), {
-        width: 440, height: 190,
+        width: Math.max(240, $('distance-chart').clientWidth), height: 230,
         curves: { points }, xMin: 1, xMax: 8, current: x, selectedY: exact,
-        sim: batch ? batch.fallRate : null, simX: start,
+        sim: matchingBatch ? batch.fallRate : null, simX: start,
         xTicks: distances.map(value => ({ x: value, label: String(value) })),
-        xLabel: 'Starting distance (steps)', percentAxis: true
+        xLabel: 'Starting distance (steps)', yLabel: 'Chance of falling by step 40', percentAxis: true
       });
       $('distance-value').textContent = x + (x === 1 ? ' step' : ' steps');
-      $('distance-result').textContent = 'From ' + x + (x === 1 ? ' step' : ' steps') + ' away his chance of falling by step 40 is ' + percentage(exact) + '.';
+      $('distance-result').textContent = 'From ' + x + (x === 1 ? ' step' : ' steps') + ' away, with a ' + rightLabel(q) + ' chance of stepping right, his chance of falling by step 40 is ' + percentOne(exact) + '.';
     }
 
     function readLimit() {
@@ -1104,25 +1125,43 @@
       const choice = $('guide-limit').value;
       const forever = choice === 'forever';
       const n = forever ? limit : Number(choice);
-      return { x, n, forever };
+      return { x, n, forever, p: 1 - rightChance('distance') };
     }
 
     function showLimit() {
-      const { x, n, forever } = readLimit();
+      const { x, n, forever, p } = readLimit();
       const risk = forever ? math.eventualFall(p, x) : math.firstPassage(p, x, n).total;
       const when = forever ? 'eventually' : 'by step ' + n;
       const tooFar = !forever && x > n;
       let message = 'Starting ' + x + (x === 1 ? ' step' : ' steps') + ' away, his chance of falling ' + when + ' is ' + percentage(risk) + '.';
       if (tooFar) message += ' He can’t reach the cliff in that many steps.';
-      if (forever) message += ' By step 40 it was ' + percentage(points[x - 1].y) + '. The difference comes from walks where he falls later.';
+      if (forever) message += ' By step 40 it was ' + percentage(math.firstPassage(p, x, limit).total) + '. The difference comes from walks where he falls later.';
       $('limit-result').textContent = message;
     }
 
+    for (const name of ['walk', 'batch', 'distance']) {
+      const slider = $(name + '-right');
+      slider.addEventListener('input', () => {
+        const label = rightLabel(rightChance(name), true);
+        $(name + '-right-value').textContent = label;
+        slider.setAttribute('aria-valuetext', label);
+        if (name === 'batch') {
+          batch = null;
+          squares.classList.add('waiting');
+          for (const square of squares.children) square.classList.remove('fell');
+          $('batch-run').textContent = 'Run 100 walks';
+          $('batch-result').textContent = 'Ready to run with the new odds.';
+        }
+        if (name !== 'walk') drawDistance();
+        if (name === 'distance') showLimit();
+      });
+    }
+    if (window.ResizeObserver) new ResizeObserver(drawDistance).observe($('distance-chart'));
     $('guide-distance').addEventListener('input', () => { drawDistance(); showLimit(); });
     $('guide-limit').addEventListener('change', showLimit);
     $('guide-to-lab').addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      Object.assign(state, readLimit(), { p });
+      Object.assign(state, readLimit());
       schedule(true);
     });
     startWalk();

@@ -57,7 +57,7 @@
 .notice.toward{border-left-color:#a96138}
 .notice.away{border-left-color:var(--green)}
 .notice h2{font-family:var(--serif);font-weight:400;font-size:1.55rem;letter-spacing:-.02em;margin:.2rem 0 .55rem}
-.notice p{font-size:1.02rem;line-height:1.65;color:#243024;max-width:46rem}
+.notice p{font-size:1.02rem;line-height:1.65;color:#243024}
 .notice p + p{margin-top:.65rem}
 
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.1rem;list-style:none;padding:0;margin:.2rem 0 .8rem;font-size:.9rem;color:#243024}
@@ -116,10 +116,10 @@
 }
 
 
-.walk-guide{max-width:48rem;margin:2.4rem 0 3rem}
+.walk-guide{margin:2.4rem auto 3rem}
 .walk-guide section{padding:1.75rem 0;border-top:1px solid var(--line)}
 .walk-guide h2{font:400 clamp(1.6rem,3vw,2.1rem)/1.15 var(--serif);letter-spacing:-.02em;margin-bottom:.75rem}
-.walk-guide p{max-width:64ch;font-size:1.03rem;line-height:1.65}
+.walk-guide p{font-size:1.03rem;line-height:1.65}
 .guide-figure{background:var(--white);border:1px solid var(--line);padding:clamp(.85rem,2.5vw,1.4rem);margin:.95rem 0}
 .guide-figure p,.guide-figure label{font-size:.98rem}
 .guide-figure button,.walk-guide .text-link{margin-top:.7rem}
@@ -139,5 +139,13 @@
 #walk-squares .fell{background:#a0522b;border-color:#a0522b}
 #walk-squares.waiting{opacity:.35}
 #batch-result:not(:empty){margin-top:.65rem}
-#distance-chart{min-height:0;margin:0 0 .75rem}
+#distance-chart{min-height:0;margin:1rem 0 .75rem}
+.cliff > :is(.walk-guide,.math-block,.lab-heading,.cliff-instructions,.readout-note,.notice,#legend,.post-back){max-width:46rem;margin-inline:auto}
+.guide-figure .guide-probability{margin-bottom:1rem}
+.guide-batch .guide-probability{grid-column:1/-1;margin-bottom:0}
+.guide-probability input[type="range"]{display:block}
+.guide-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.guide-figure .guide-sample{margin-bottom:.55rem;color:var(--muted)}
+.guide-sample::before{content:'';display:inline-block;width:.65em;height:.65em;border-radius:50%;background:#a96138;margin-right:.45em}
+#distance-result{font-weight:600}
 @media(max-width:550px){.guide-batch{grid-template-columns:1fr}}

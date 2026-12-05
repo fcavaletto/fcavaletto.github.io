@@ -56,17 +56,30 @@
 <div class="walk-guide">
 <section aria-labelledby="one-walk">
   <h2 id="one-walk">Let’s give him four steps of breathing room</h2>
-  <p>The numbers below are distances from the edge. He’s the blue dot on 4. If his first step takes him left, he’ll land on 3. If it takes him right, he’ll land on 5. Go on, give him a step.</p>
+  <p>The numbers below are distances from the edge and the man is represented by the blue dot on position 4. If his first step takes him left, he’ll land on 3. If it takes him right, he’ll land on 5. Go on, give him a step.</p>
   <div class="guide-figure">
+    <div class="guide-probability">
+      <label for="walk-right">Chance of stepping right <output for="walk-right" id="walk-right-value">2/3 (66.7%)</output></label>
+      <input id="walk-right" type="range" min="0" max="300" step="1" value="200" aria-valuetext="2/3 (66.7%)">
+      <div class="slider-scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
+    </div>
     <div id="walk-track" aria-hidden="true"></div>
     <p id="walk-result" role="status">He’s four steps from the edge. We’ll stop if he reaches 0 or takes 40 steps.</p>
-    <button class="button primary" id="walk-step" type="button">Take one step</button>
+    <div class="guide-actions">
+      <button class="button primary" id="walk-step" type="button">Take one step</button>
+      <button class="button" id="walk-reset" type="button">Reset</button>
+    </div>
   </div>
 </section>
 <section aria-labelledby="many-walks">
   <h2 id="many-walks">How often does he actually fall?</h2>
-  <p>One walk could go either way. Suppose we put him back on 4 and do it 100 times, giving him up to 40 steps each time. How many of those 100 walks do you reckon will end at the cliff?</p>
+  <p>One walk could go either way, so suppose we put him back on position 4 and run a simulation 100 times, giving him up to 40 steps each time. How many of those 100 walks do you reckon will end at the cliff?</p>
   <div class="guide-figure guide-batch">
+    <div class="guide-probability">
+      <label for="batch-right">Chance of stepping right <output for="batch-right" id="batch-right-value">2/3 (66.7%)</output></label>
+      <input id="batch-right" type="range" min="0" max="300" step="1" value="200" aria-valuetext="2/3 (66.7%)">
+      <div class="slider-scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
+    </div>
     <div id="walk-squares" aria-hidden="true"></div>
     <div>
       <p>Run the batch, then count the filled squares. Each one is a walk where he fell. The empty squares are the walks where he was still on his feet at step 40.</p>
@@ -77,14 +90,19 @@
 </section>
 <section aria-labelledby="distance-question">
   <h2 id="distance-question">What if he starts one step closer?</h2>
-  <p>Keep the same odds and the same 40 steps. Find 4 along the bottom of the chart, then go up to the blue line. Its height tells you his chance of falling from there, about 6%. If you ran the 100 walks above, the orange dot is your result. Run them again and see which one moves.</p>
+  <p>Suppose he starts at 3 instead of 4. How much trouble has that one step got him into? Pick his chance of stepping right, then move the starting distance from 4 to 3. Follow the blue dot. The number underneath it tells you where he started, and its height tells you how likely he is to fall within 40 steps.</p>
   <div class="guide-figure">
-    <div id="distance-chart" class="chart-plot" aria-hidden="true"></div>
+    <div class="guide-probability">
+      <label for="distance-right">Chance of stepping right <output for="distance-right" id="distance-right-value">2/3 (66.7%)</output></label>
+      <input id="distance-right" type="range" min="0" max="300" step="1" value="200" aria-valuetext="2/3 (66.7%)">
+      <div class="slider-scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
+    </div>
     <label for="guide-distance">Starting distance <output id="distance-value" for="guide-distance">4 steps</output></label>
     <input type="range" min="1" max="8" value="4" step="1" id="guide-distance">
+    <div id="distance-chart" class="chart-plot" aria-hidden="true"></div>
+    <p id="distance-sample" class="guide-sample" hidden></p>
     <p id="distance-result" role="status"></p>
   </div>
-  <p>Try 3, then 2. Each step closer roughly doubles the chance he falls within those 40 steps. It’s quite a difference for one step.</p>
 </section>
 <section aria-labelledby="time-question">
   <h2 id="time-question">And if we let him keep going?</h2>
@@ -99,7 +117,7 @@
     </select>
     <p id="limit-result" role="status"></p>
   </div>
-  <p>Try removing the limit altogether. With the odds still in his favour, he has a real chance of never coming back to the edge. Now I’d want to know what happens if he’s just as likely to step left as right.</p>
+  <p>Try removing the limit altogether. If he’s more likely to step right, some walks never come back to the edge. What do you think happens if he’s just as likely to step left as right?</p>
   <a id="guide-to-lab" class="text-link" href="#lab">Try these settings in the full simulator →</a>
 </section>
 </div>
