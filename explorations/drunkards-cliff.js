@@ -11,7 +11,7 @@
   const PAPER = '#f4f3ed';
 
   const state = {
-    p: 0.5,
+    p: 1 / 3,
     x: 4,
     n: 40,
     forever: false,
@@ -121,7 +121,7 @@
     const reg = math.regime(state.p);
     const drift = $('drift-label');
     drift.className = 'drift-label' + (reg === 'fair' ? '' : ' ' + reg);
-    drift.textContent = reg === 'toward' ? 'Toward the cliff more often' : reg === 'away' ? 'Away from the cliff more often' : 'A fair coin';
+    drift.textContent = reg === 'toward' ? 'More likely to step left' : reg === 'away' ? 'More likely to step right' : 'A fair coin';
     pChips();
 
     if (document.activeElement !== $('x-input')) $('x-input').value = String(state.x);
@@ -138,8 +138,8 @@
     $('mode-finite').setAttribute('aria-pressed', state.forever ? 'false' : 'true');
     $('mode-forever').setAttribute('aria-pressed', state.forever ? 'true' : 'false');
     $('n-help').textContent = state.forever
-      ? 'This asks whether he falls if you never stop the walk. The drawings still have to end, and they end at step ' + formatInt(HORIZON) + '.'
-      : 'Stop asking after ' + state.n + (state.n === 1 ? ' step' : ' steps') + '. He needs at least ' + state.x + (state.x === 1 ? ' step' : ' steps') + ' to reach the cliff.';
+      ? 'The exact answer allows unlimited steps. The simulation stops at step ' + formatInt(HORIZON) + '.'
+      : 'The walk ends after ' + state.n + (state.n === 1 ? ' step' : ' steps') + '. He needs at least ' + state.x + (state.x === 1 ? ' step' : ' steps') + ' to reach the cliff.';
 
     $('count-readout').textContent = String(state.count);
     $('speed-readout').textContent = state.speed + ' steps a second';
@@ -277,20 +277,12 @@
       $('sim-mean-label').textContent = 'This batch, average ' + within;
       $('exact-still-label').textContent = 'Exact, still walking after ' + state.n + ' steps';
       $('sim-still-label').textContent = 'This batch, still walking';
-      $('readout-note').textContent = 'The blue number and the orange one answer the same question: has he fallen within these ' + state.n + ' steps? They should be close. This batch has ' + formatInt(state.count) + ' walks. Draw new walks and the orange numbers move. The blue ones stay put.';
+      $('readout-note').textContent = 'Blue is the calculated result. Orange is what happened in these ' + formatInt(state.count) + ' walks. Press New walks to run another batch with the same odds.';
     }
   }
 
   function foreverReadoutNote() {
-    const reg = math.regime(state.p);
-    const stop = 'The walks in the picture are only followed to step ' + formatInt(HORIZON) + '. ';
-    if (reg === 'fair') {
-      return stop + 'The exact chance he falls, if you never stop him, is 1. The orange number only counts falls before that step, so it sits under 1, and the orange average stays finite. The people still walking are the long walks. They are what makes the true average infinite.';
-    }
-    if (reg === 'toward') {
-      return stop + 'More of his steps point at the cliff, so he has almost always fallen well before that step. The orange chance of falling should sit on the exact value, 1.';
-    }
-    return stop + 'The exact chance he ever falls is (p/q)^x. Most walks that will fall have done so by that step. The ones still going are mostly people who never fall.';
+    return 'Blue gives the answer with no step limit. The orange numbers come from walks we stopped at step ' + formatInt(HORIZON) + '. Some of the people still on the path then could fall later.';
   }
 
   function renderNotice() {
@@ -299,27 +291,19 @@
     notice.className = 'notice' + (reg === 'fair' ? '' : ' ' + reg);
     const body = $('notice-body');
     body.replaceChildren();
-    let title = 'A fair coin, and he still falls';
+    let title = 'What if he keeps walking?';
     const paragraphs = [];
-    if (reg === 'toward') {
-      title = 'More steps point at the cliff';
-      paragraphs.push('A step toward the cliff is now more likely than a step away. From any finite start, the chance he falls is 1. Starting farther away only delays it. The average wait is x / (2p − 1) steps, and then the edge wins.');
-      paragraphs.push('Ease p down to a fair coin and the push is gone. He still falls almost surely, which means the chance he is still walking shrinks to 0. The average wait, though, becomes infinite.');
+    if (state.p === 0) {
+      paragraphs.push('He steps right every time. You can put him one step from the edge and he’ll still get away.');
+    } else if (state.p === 1) {
+      paragraphs.push('Every step takes him closer. Count how many steps he starts from the edge and you know exactly when he’ll fall.');
+    } else if (reg === 'toward') {
+      paragraphs.push('He’s more likely to step towards the cliff. Moving him farther back buys him time, but wherever you start him, his chance of eventually falling is 1.');
     } else if (reg === 'away') {
-      if (!(state.p > 0)) {
-        title = 'Every step walks him away';
-        paragraphs.push('Right now p is 0, so he never steps toward the cliff. He starts a positive number of steps away, and every step adds one more. He does not fall. The chance is 0.');
-        paragraphs.push('The nearby surprise is the fair coin. At p = 1/2 the escape disappears. He falls almost surely, which means the chance he is still out there shrinks to 0, and the average wait is infinite.');
-      } else {
-        title = 'More steps point away from the cliff';
-        paragraphs.push('A step away is now the more common one. Ask whether starting farther from the edge can save him. It can. From x steps away, the chance he eventually falls is (p/q)^x, which is less than 1. The chance he never falls is 1 − (p/q)^x.');
-        paragraphs.push('Each extra step of starting distance multiplies the danger by p/q. That number is smaller than 1, so the danger shrinks. Among the walks that do fall, the average time is x / (1 − 2p).');
-        paragraphs.push('Put p back to 1/2 and the escape is gone. A fair coin makes him fall almost surely, meaning the chance he is still walking shrinks to 0, while the average wait is infinite.');
-      }
+      paragraphs.push('He’s more likely to step away. Each extra step you put between him and the edge multiplies his chance of eventually falling by ' + formatP(state.p) + ' ÷ ' + formatP(1 - state.p) + '.');
     } else {
-      paragraphs.push('Each step is a fair coin, so nothing pushes him toward the cliff or away from it. It is tempting to think he can wander off and never come back.');
-      paragraphs.push('He cannot. From any finite start, the chance he falls is 1. The careful name for that is almost surely. It means the chance he is still walking, after a very long time, shrinks to 0. It shrinks slowly. One walk can stay out there for a long time. The share of walks still going gets smaller and smaller.');
-      paragraphs.push('Then the surprise. He falls almost surely, and the average wait is still infinite. A few walks wander extremely far and last so long that they drag the average up without any ceiling. The average never settles.');
+      title = 'Hang on, even with a fair coin?';
+      paragraphs.push('Yes. From any finite distance he eventually falls with probability 1. But ask how long that takes on average and the answer is infinite. Try the 40-step limit and see how many walks are still going when you stop.');
     }
     $('notice-title').textContent = title;
     paragraphs.forEach((text) => {
@@ -330,28 +314,13 @@
   }
 
   function renderRightNow() {
-    const q = 1 - state.p;
-    const ev = state.exact.eventual;
-    const within = state.exact.fp.total;
-    const mean = state.exact.mean;
-    const bits = ['He starts ' + state.x + ' steps from the cliff. p = ' + formatP(state.p) + ', so a step toward the cliff has that chance, and q = ' + formatP(q) + '.'];
-    if (mean.kind === 'never') {
-      bits.push('Every step walks him away from the cliff. If the walk never stops, the chance he falls is 0.');
-    } else if (math.regime(state.p) === 'away') {
-      bits.push('If the walk never stops, he falls with chance (p/q)^x = ' + formatProb(ev) + '. The chance he never falls is ' + formatProb(1 - ev) + '.');
-      if (mean.value != null) bits.push('Among the ones who do fall, the average wait is ' + formatSteps(mean.value) + ' steps.');
-    } else if (math.regime(state.p) === 'fair') {
-      bits.push('If the walk never stops, the chance he falls is 1. The average wait is infinite.');
-    } else {
-      bits.push('If the walk never stops, the chance he falls is 1. The average wait is ' + formatSteps(mean.value) + ' steps.');
-    }
+    const distance = state.x === 1 ? 'one step' : state.x + ' steps';
+    const eventual = formatProb(state.exact.eventual);
+    let summary = 'With your settings he starts ' + distance + ' away and steps left with probability ' + formatP(state.p) + '.';
     if (!state.forever) {
-      bits.push('Within ' + state.n + ' steps, the exact chance he has already fallen is ' + formatProb(within) + '.');
-      if (state.exact.fp.meanGiven != null) {
-        bits.push('Among those who have fallen by then, the average wait is ' + formatSteps(state.exact.fp.meanGiven) + ' steps.');
-      }
+      summary += ' His chance of falling by step ' + state.n + ' is ' + formatProb(state.exact.fp.total) + '.';
     }
-    $('right-now').textContent = bits.join(' ');
+    $('right-now').textContent = summary + ' With unlimited steps his chance of falling is ' + eventual + '.';
   }
 
   function announce() {
@@ -373,12 +342,9 @@
     $('legend-horizon-swatch').hidden = !forever;
     if (forever) $('legend-horizon').textContent = 'Exact, by step ' + formatInt(HORIZON);
 
-    $('chart-p-title').textContent = forever
-      ? 'Does he fall in the end, as p changes?'
-      : 'Has he fallen by step ' + state.n + ', as p changes?';
-    $('chart-x-title').textContent = forever
-      ? 'Does he fall in the end, as his start changes?'
-      : 'Has he fallen by step ' + state.n + ', as his start changes?';
+    const when = forever ? 'eventually' : 'by step ' + state.n;
+    $('chart-p-title').textContent = 'Chance of falling ' + when + ', by chance of stepping left';
+    $('chart-x-title').textContent = 'Chance of falling ' + when + ', by starting distance';
 
     drawLineChart($('chart-p'), {
       curves: state.curves.p,
@@ -418,12 +384,12 @@
   }
 
   function lineNote(which, exact) {
-    const here = which === 'p' ? 'At this p' : 'At this start';
+    const here = which === 'p' ? 'At p = ' + formatP(state.p) : 'At x = ' + state.x;
     if (!state.forever) {
-      return 'The curve is the exact chance he has already fallen by step ' + state.n + '. ' + here + ', that chance is ' + formatProb(exact) + '. This batch of walks got ' + formatProb(state.sim.fallRate) + '. The dot should sit on the curve, give or take the luck of a finite batch.';
+      return here + ', the chance is ' + formatProb(exact) + '. The orange dot shows the fraction who fell in this batch.';
     }
-    const byStop = math.firstPassage(state.p, state.x, HORIZON).total;
-    return 'The solid curve is the chance he falls if the walk never stops. The dashed curve is the exact chance he has fallen by step ' + formatInt(HORIZON) + '. ' + here + ', the dashed chance is ' + formatProb(byStop) + ', and the dot, this batch, is ' + formatProb(state.sim.fallRate) + '. The dot should sit on the dashed curve. The gap up to the solid curve is the people who fall later than the drawing shows.';
+    const byStop = state.exact.fp.total;
+    return 'The solid line allows unlimited steps. The dashed line stops at ' + formatInt(HORIZON) + ', the same as the simulated walks. ' + here + ', the chance of falling by then is ' + formatProb(byStop) + '.';
   }
 
   function renderFallChart() {
@@ -466,7 +432,7 @@
     }
     if (conditional && fp.total <= 0) {
       plot.replaceChildren();
-      $('chart-time-note').textContent = 'Nobody can fall within ' + state.n + ' steps from this start, so there is nothing to spread out yet. He needs at least ' + state.x + ' steps to reach the cliff.';
+      $('chart-time-note').textContent = 'With these settings nobody can fall by step ' + state.n + '.';
       return;
     }
     drawBars(plot, bars);
@@ -474,23 +440,16 @@
   }
 
   function conditionalNote(fp) {
-    let text = 'These bars are only the walks that fall within ' + state.n + ' steps. They show how those fall times spread out, and they add up to 1. The exact chance of having fallen by then is ' + formatProb(fp.total) + '.';
-    if (state.sim.fell) text += ' The orange dots are that same group in this batch (' + state.sim.fell + ' falls).';
-    else text += ' None of these walks have fallen yet, so there is no orange dot to place.';
+    let text = 'Among the walks that fall by step ' + state.n + ', how many fall at each time? The blue bars add up to 1.';
+    if (state.sim.fell) text += ' The dots show the timing of the ' + state.sim.fell + ' simulated falls.';
+    else text += ' Nobody fell in this batch, so there are no orange dots.';
     return text;
   }
 
   function massNote(fp, later, never) {
-    let text = 'Each blue bar is the exact chance that his first fall happens in that stretch of steps. Together they add to ' + formatProb(fp.total) + '. The orange dots are this batch, as a share of all ' + formatInt(state.count) + ' walks.';
-    if (later > 0.0008) text += ' Later is the exact chance he falls after step ' + state.n + ', which is ' + formatProb(later) + '.';
-    if (math.regime(state.p) === 'away') {
-      text += ' Never is different. It is the chance he never falls, ' + formatProb(never) + ', which is 1 − (p/q)^x. A walk that is still going might be late, or it might be gone for good. This batch cannot tell those apart yet.';
-    } else if (math.isFair(state.p)) {
-      text += ' With a fair coin, later is the start of a tail that has no last step. He does fall in the end, and the average of those times is infinite.';
-    } else {
-      text += ' When more steps point at the cliff, later shrinks toward 0 as you give him more steps, and never stays empty.';
-    }
-    text += ' Switch to just the ones who fell, and those timed bars get stretched so the shape is easier to see.';
+    let text = 'The timing bars count first falls. Their total is ' + formatProb(fp.total) + ', the chance of falling by step ' + state.n + '.';
+    if (later > 0.0008) text += ' “Later” counts walks that reach the cliff after step ' + state.n + '.';
+    if (math.regime(state.p) === 'away') text += ' “Never” counts the walks that escape for good. Their share is ' + formatProb(never) + '.';
     return text;
   }
 
@@ -504,8 +463,8 @@
 
     const lead = document.createElement('p');
     lead.className = 'forever-lead';
-    if (reg === 'away') lead.textContent = 'If the walk never stops, he falls with chance (p/q)^x, which comes to ' + formatProb(eventual) + '.';
-    else lead.textContent = 'If the walk never stops, he falls with chance ' + formatProb(eventual) + '.';
+    if (reg === 'away') lead.textContent = 'His chance of eventually falling is (p/q)^x, or ' + formatProb(eventual) + '.';
+    else lead.textContent = 'His chance of eventually falling is ' + formatProb(eventual) + '.';
     host.append(lead);
 
     const bar = document.createElement('div');
@@ -523,19 +482,19 @@
     const list = document.createElement('ul');
     list.className = 'mass-list';
     addMass(list, 'Fallen by step ' + formatInt(HORIZON), formatProb(byStop) + ' exact. This batch: ' + formatProb(state.sim.fallRate) + '.');
-    addMass(list, 'Falls after that step', formatProb(later) + ' exact. A picture has to stop somewhere. This is the part it cuts off.');
+    addMass(list, 'Falls after that step', formatProb(later) + ' exact.');
     addMass(list, 'Never falls', reg === 'away'
-      ? formatProb(never) + '. That is 1 − (p/q)^x. These walks get away. They are not just late.'
+      ? formatProb(never) + ', or 1 − (p/q)^x.'
       : formatProb(never) + '. When p is 1/2 or more, this share is 0.');
     host.append(list);
 
     const note = document.createElement('p');
     if (reg === 'fair') {
-      note.textContent = 'A bar chart of fall times wants a last bar. A walk that never stops does not have one. He falls almost surely, which means the chance he is still walking shrinks to 0, so the piece that falls after the stop is a tail with no end, and the average of those times is infinite. The drawing stops at step ' + formatInt(HORIZON) + '. The question does not. That is why the average in this batch stays finite: the walks that would pull the true average to infinity have not finished.';
+      note.textContent = 'The average time to fall is infinite. Even a simulation that ran for a million steps would cut off some of the longest walks.';
     } else if (reg === 'toward') {
-      note.textContent = 'When more steps point at the cliff, almost nobody is left after step ' + formatInt(HORIZON) + ', so a bar chart would have almost nothing left to draw. The chance he falls is 1, and the average wait is finite: ' + formatSteps(state.exact.mean.value) + ' steps.';
+      note.textContent = 'On average it takes him ' + formatSteps(state.exact.mean.value) + ' steps to fall.';
     } else {
-      note.textContent = 'Cut the story off at a finite step and two leftovers get mixed: walks that fall very late, and walks that never fall. Only the second is the escape, 1 − (p/q)^x. The chance he survives forever is ' + formatProb(never) + '.';
+      note.textContent = 'If he’s still walking when the simulation ends, we can’t tell from that walk alone whether he’ll ever come back.';
     }
     host.append(note);
     $('chart-time-note').textContent = '';
@@ -555,10 +514,8 @@
     const bars = positionBars(state.exact.dist, state.sim.finals);
     drawBars($('chart-pos'), bars);
     const spike = state.exact.dist.fallen;
-    let note = 'The bar at 0 is the cliff. Exact share who have fallen: ' + formatProb(spike) + '. This batch: ' + formatProb(state.sim.fallRate) + '. The other bars are walks that have stayed off the cliff the whole time. Give him more steps, and more of that share slides into the cliff.';
-    if (state.forever) {
-      note += ' This frame is step ' + formatInt(HORIZON) + ', not forever. If the walk never stops and p is at least 1/2, everyone ends at the cliff. If more steps point away, the survivors walk off and never settle in one place. Their share is ' + formatProb(1 - state.exact.eventual) + '.';
-    }
+    let note = 'Everyone who has fallen stays in the bar at 0. The other bars show how far the remaining walkers are from the edge. The calculated share at 0 is ' + formatProb(spike) + '.';
+    if (state.forever) note += ' This chart shows positions at step ' + formatInt(HORIZON) + '.';
     $('chart-pos-note').textContent = note;
   }
 
@@ -903,12 +860,12 @@
       if (paths[i][t] > maxPos) clipped = true;
     }
     const watched = heroFell
-      ? 'The one we are watching fell at step ' + heroFellAt + ', and he has stopped.'
+      ? 'The highlighted walker fell at step ' + heroFellAt + '.'
       : (t === 0
-        ? 'The one we are watching starts ' + heroPos + ' steps from the cliff.'
-        : 'The one we are watching is ' + heroPos + ' steps from the cliff, after ' + t + (t === 1 ? ' step.' : ' steps.'));
-    const cloud = still + ' of ' + formatInt(state.count) + ' walks are still on the path. You can see ' + paths.length + ' of them.';
-    const frame = clipped ? ' Someone has walked past the edge of the picture. That edge is only the frame, not a wall.' : '';
+        ? 'The highlighted walker starts ' + heroPos + (heroPos === 1 ? ' step' : ' steps') + ' from the cliff.'
+        : 'The highlighted walker is ' + heroPos + (heroPos === 1 ? ' step' : ' steps') + ' from the cliff.');
+    const cloud = still + ' of ' + formatInt(state.count) + ' walks are still going. The animation tracks ' + paths.length + ' walks.';
+    const frame = clipped ? ' Some walkers are farther right than the picture shows.' : '';
     $('stage-status').textContent = 'Step ' + t + ' of ' + formatInt(state.steps) + '. ' + watched + ' ' + cloud + frame;
   }
 

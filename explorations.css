@@ -1,16 +1,14 @@
-.piece-kicker{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .35rem}
-.explorations-page .blog-post p.piece-kicker{margin-top:0}
-
 .cliff{padding-top:3rem;padding-bottom:4.5rem}
 .cliff h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.5rem,5vw,3.75rem);line-height:1.08;letter-spacing:-.03em;max-width:16ch}
 .crumb{margin-bottom:.8rem}
 .crumb .text-link{color:var(--blue);font-size:.95rem}
-.lede{max-width:42rem;margin-top:1.1rem;font-size:1.0625rem;line-height:1.7;color:#3c4638}
-.model{max-width:46rem;margin-top:1.6rem;background:var(--white);border:1px solid var(--line);padding:1.15rem 1.25rem 1.2rem}
-.model .eyebrow{margin-bottom:.45rem}
-.model p{font-size:1.02rem;line-height:1.7;color:#2c3428}
-.model p+p{margin-top:.75rem}
-.model var,.math-block var,.formula var,.control var{font-family:var(--serif);font-style:italic}
+.cliff-intro{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,3vw,3rem);align-items:center;margin-top:1.4rem}
+.cliff-intro p,.cliff-instructions{font-size:1.0625rem;line-height:1.65;color:#3c4638}
+.cliff-intro p+p{margin-top:.8rem}
+.cliff-intro img{display:block;width:100%;height:auto}
+.cliff-instructions{max-width:45rem;margin-bottom:1rem}
+.math-block var,.formula var,.control var{font-family:var(--serif);font-style:italic}
+@media(max-width:750px){.cliff-intro{grid-template-columns:1fr}}
 .lab-heading{font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,3vw,2.15rem);letter-spacing:-.02em;margin:2.4rem 0 1rem}
 
 .lab-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(17rem,.85fr);gap:1.25rem;align-items:start}

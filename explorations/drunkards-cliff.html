@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="A man walks toward a cliff or away from it, one step at a time. Move the chances and see whether he falls.">
+<meta name="description" content="He’s twice as likely to step away from the cliff as towards it. What are his chances if he keeps walking?">
 <meta name="theme-color" content="#f4f3ed">
 <title>The Drunkard's Cliff — Explorations — Federico Cavaletto</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Federico Cavaletto">
 <meta property="og:title" content="The Drunkard's Cliff">
-<meta property="og:description" content="A man, a cliff, and one step at a time. Will he fall, and how sure are we?">
+<meta property="og:description" content="He’s twice as likely to step away from the cliff as towards it. What are his chances if he keeps walking?">
 <meta property="og:url" content="https://fcavaletto.github.io/explorations/drunkards-cliff.html">
-<meta property="og:image" content="https://fcavaletto.github.io/images/site-thumb.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="627">
+<meta property="og:image" content="https://fcavaletto.github.io/images/drunkards-cliff.jpg">
+<meta property="og:image:width" content="1128">
+<meta property="og:image:height" content="752">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:alt" content="Federico Cavaletto, AI Safety Research, over the Alps at dawn">
+<meta property="og:image:alt" content="A man trying to keep his balance a few paces from a cliff">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Drunkard's Cliff">
-<meta name="twitter:description" content="A man, a cliff, and one step at a time. Will he fall, and how sure are we?">
-<meta name="twitter:image" content="https://fcavaletto.github.io/images/site-thumb.jpg">
+<meta name="twitter:description" content="He’s twice as likely to step away from the cliff as towards it. What are his chances if he keeps walking?">
+<meta name="twitter:image" content="https://fcavaletto.github.io/images/drunkards-cliff.jpg">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/resources.css">
@@ -44,47 +44,49 @@
 <article class="wrap cliff">
 <p class="crumb"><a class="text-link" href="/explorations.html">Explorations</a></p>
 <h1>The Drunkard's Cliff</h1>
-<p class="lede">Picture a man on a straight path, with a cliff to his left. He starts a few steps back from the edge. Each step, he moves one step closer to the cliff, or one step farther away. If he reaches the edge, he falls, and he stops. There is no wall on the other side, so he can keep walking away for as long as the steps go on.</p>
-
-<div class="model">
-<p>The cliff is at 0. He starts at <var>x</var>, which is just how many steps of path he has at the beginning. If <var>x</var> is 4, four steps stand between him and the edge.</p>
-<p>Each step toward the cliff happens with chance <var>p</var>. A step away happens with whatever chance is left, so <var>q</var> = 1 − <var>p</var>. When <var>p</var> is 1/2, toward and away are a fair coin. Raise <var>p</var>, and more of his steps point at the cliff. Lower it, and more of them point away.</p>
-<p>Will he fall, and how sure are we? One walk can look safe and still be a fluke. The chance is the share of walks that fall, if he could start over from the same place again and again. The picture below is that path. Change <var>p</var>, change how far he starts, and change how long you are willing to watch.</p>
+<div class="cliff-intro">
+  <div>
+    <p>Picture a man standing a few steps from the edge of a cliff. He’s had a few too many drinks. The cliff is on his left and, luckily for him, he’s twice as likely to step right as he is to step left.</p>
+    <p>So on each step he has a 2/3 chance of walking away from the cliff and a 1/3 chance of walking towards it. Same odds every time, whatever he did on the last step. If he reaches the edge, he falls.</p>
+    <p>What’s the chance he eventually falls? I’d want to know how far he is from the edge to begin with. And what do we mean by “eventually” here? Say we give him 40 steps. Would you give the same answer if he could keep going indefinitely?</p>
+  </div>
+  <img src="/images/drunkards-cliff.jpg" width="1128" height="752" alt="A man stands unsteadily a few paces from the drop on the left. The path stretches away to his right.">
 </div>
 
-<h2 id="lab" class="lab-heading">Watch the walks</h2>
+<h2 id="lab" class="lab-heading">Try it</h2>
+<p class="cliff-instructions">He starts four steps away. Press Play to watch, or use Step to follow him one move at a time. Try moving him closer to the edge before you switch from 40 steps to Forever.</p>
 <div class="lab-grid">
   <div class="stage-card">
     <div id="stage" class="stage"></div>
-    <p id="stage-status" class="stage-status">The path shows up here.</p>
+    <p id="stage-status" class="stage-status">Ready to start.</p>
     <ul class="legend stage-legend">
       <li><span class="swatch walking"></span> Still on the path</li>
       <li><span class="swatch fallen"></span> Has fallen</li>
-      <li><span class="swatch watched"></span> The one we are watching</li>
+      <li><span class="swatch watched"></span> Highlighted walk</li>
     </ul>
   </div>
 
   <div class="controls">
     <div class="control">
       <div class="control-line">
-        <label for="p-slider">Toward the cliff, <var>p</var></label>
-        <input id="p-text" class="p-text" inputmode="decimal" autocomplete="off" aria-label="Type p, from 0 to 1" value="1/2">
+        <label for="p-slider">Chance of stepping left, <var>p</var></label>
+        <input id="p-text" class="p-text" inputmode="decimal" autocomplete="off" aria-label="Type p, from 0 to 1" value="1/3">
       </div>
-      <input id="p-slider" type="range" min="0" max="1" step="0.001" value="0.5" aria-describedby="p-help">
+      <input id="p-slider" type="range" min="0" max="1" step="0.001" value="0.333" aria-describedby="p-help">
       <div class="slider-scale" aria-hidden="true"><span>0</span><span>fair · 1/2</span><span>1</span></div>
-      <p id="p-help" class="control-help">A step away has chance <var>q</var> = <span id="q-readout">1/2</span>. The middle of the slider is a fair coin.</p>
-      <p id="drift-label" class="drift-label">A fair coin</p>
+      <p id="p-help" class="control-help">Chance of stepping right, <var>q</var> = <span id="q-readout">2/3</span>.</p>
+      <p id="drift-label" class="drift-label away">More likely to step right</p>
       <div class="filter-chips" role="group" aria-label="Set p to an exact value">
         <button type="button" class="chip" data-p="0">0</button>
-        <button type="button" class="chip" data-p="1/3">1/3</button>
-        <button type="button" class="chip active" data-p="1/2" aria-pressed="true">Fair, 1/2</button>
+        <button type="button" class="chip active" data-p="1/3" aria-pressed="true">1/3</button>
+        <button type="button" class="chip" data-p="1/2" aria-pressed="false">Fair, 1/2</button>
         <button type="button" class="chip" data-p="2/3">2/3</button>
         <button type="button" class="chip" data-p="1">1</button>
       </div>
     </div>
 
     <div class="control">
-      <label for="x-input">Where he starts, <var>x</var></label>
+      <label for="x-input">Steps from the edge, <var>x</var></label>
       <div class="stepper">
         <button type="button" id="x-dec" aria-label="Start one step closer to the cliff">−</button>
         <input id="x-input" type="number" min="1" max="40" step="1" value="4" inputmode="numeric">
@@ -95,7 +97,7 @@
     <div class="control">
       <span id="horizon-label">How long he walks</span>
       <div class="segmented" role="group" aria-labelledby="horizon-label">
-        <button type="button" id="mode-finite" class="selected" aria-pressed="true">This many</button>
+        <button type="button" id="mode-finite" class="selected" aria-pressed="true">Step limit</button>
         <button type="button" id="mode-forever" aria-pressed="false">Forever</button>
       </div>
       <div class="stepper" id="n-stepper">
@@ -103,7 +105,7 @@
         <input id="n-input" type="number" min="1" max="400" step="1" value="40" inputmode="numeric" aria-label="How many steps, n">
         <button type="button" id="n-inc" aria-label="Watch one step more">+</button>
       </div>
-      <p id="n-help" class="control-help">Stop asking after 40 steps. He needs at least 4 steps to reach the cliff.</p>
+      <p id="n-help" class="control-help">The walk ends after 40 steps. He needs at least 4 steps to reach the cliff.</p>
     </div>
 
     <div class="control">
@@ -134,13 +136,13 @@
 <section class="readouts" id="readouts" aria-labelledby="readouts-title" tabindex="-1">
   <h2 id="readouts-title" class="sr-only">The exact answers, and this batch of walks</h2>
   <div class="readout">
-    <h3>Has he fallen?</h3>
+    <h3>Chance of falling</h3>
     <p class="readout-exact" id="exact-fall">—</p>
     <p class="readout-caption" id="exact-fall-label">Exact, by step 40</p>
     <p class="readout-sim"><span class="swatch sim" aria-hidden="true"></span> <span id="sim-fall">—</span> <span id="sim-fall-label">This batch, by step 40</span></p>
   </div>
   <div class="readout">
-    <h3>Average wait, if he fell</h3>
+    <h3>Steps until he falls (average)</h3>
     <p class="readout-exact" id="exact-mean">—</p>
     <p class="readout-caption" id="exact-mean-label">Exact average, by step 40</p>
     <p class="readout-sim"><span class="swatch sim" aria-hidden="true"></span> <span id="sim-mean">—</span> <span id="sim-mean-label">This batch, average by step 40</span></p>
@@ -156,15 +158,13 @@
 <p id="live-summary" class="sr-only" aria-live="polite"></p>
 
 <section class="notice" id="notice" aria-labelledby="notice-title">
-  <h2 id="notice-title">A fair coin, and he still falls</h2>
+  <h2 id="notice-title">What if he keeps walking?</h2>
   <div id="notice-body">
-    <p>Each step is a fair coin, so nothing pushes him toward the cliff or away from it. It is tempting to think he can wander off and never come back.</p>
-    <p>He cannot. From any finite start, the chance he falls is 1. The careful name for that is almost surely. It means the chance he is still walking, after a very long time, shrinks to 0. It shrinks slowly. One walk can stay out there for a long time. The share of walks still going gets smaller and smaller.</p>
-    <p>Then the surprise. He falls almost surely, and the average wait is still infinite. A few walks wander extremely far and last so long that they drag the average up without any ceiling. The average never settles.</p>
+    <p>With these odds, each extra step of starting distance cuts his chance of eventually falling in half. One step from the edge it’s 1/2. Four steps away it’s 1/16.</p>
   </div>
 </section>
 
-<h2 class="lab-heading">The same chances, drawn out</h2>
+<h2 class="lab-heading">What changes the odds?</h2>
 <ul class="legend" id="legend">
   <li><span class="swatch exact"></span> <span id="legend-exact">Exact, by step 40</span></li>
   <li><span class="swatch horizon" id="legend-horizon-swatch" hidden></span> <span id="legend-horizon" hidden>Exact, by step 2,000</span></li>
@@ -199,38 +199,31 @@
 </div>
 
 <section class="math-block" aria-labelledby="math-title">
-  <h2 id="math-title">Follow the same walk in words</h2>
+  <h2 id="math-title">Where do those numbers come from?</h2>
   <p id="right-now" class="right-now"></p>
 
-  <h3>What if more steps point at the cliff?</h3>
-  <p>Take <var>p</var> greater than 1/2, so a step toward the cliff is more common than a step away. If nothing stops the walk, the chance he falls is 1, from any finite start. The average number of steps until the fall is <var>x</var> / (2<var>p</var> − 1). A larger <var>x</var> makes that wait longer. It does not let him escape.</p>
+  <h3>Start him one step from the edge</h3>
+  <p>My first guess here would be 1/3. That’s his chance of stepping straight off the cliff. But say he steps right. He’s bought himself some time. He can still come back.</p>
+  <p>Try swapping the odds for a minute. He now steps left 2/3 of the time on average, so if he keeps going he eventually reaches the cliff with probability 1. Take any route that gets him there. It has exactly one more left than right, since he started one step away.</p>
+  <p>How likely is that same route under the original odds? Pair up the lefts and rights. Each pair costs a factor of (1/3) × (2/3) either way round. That leaves one extra left, and its chance just went from 2/3 to 1/3. So the whole route is half as likely. That goes for <em>every</em> route that ends in a fall. Add them up and you get half of 1.</p>
+  <p>Now start him four steps away. Any route that ends at the cliff has four extra lefts, so this time his chance is (1/2)<sup>4</sup>, or 1 in 16.</p>
+  <p>More generally, if <var>p</var> is his chance of stepping left, <var>q</var> = 1 − <var>p</var> and he’s more likely to step right, the answer from <var>x</var> steps away is (<var>p</var>/<var>q</var>)<sup><var>x</var></sup>. For 0 &lt; <var>p</var> &lt; 1/2, the walks that do fall take an average of <var>x</var> / (1 − 2<var>p</var>) steps. At <var>p</var> = 0 he could walk all night without taking a single step left.</p>
 
-  <h3>What if the coin is fair?</h3>
-  <p>Ease that push off, and set <var>p</var> exactly to 1/2. Nothing pushes him toward the cliff, and nothing pushes him away. The chance he falls is still 1, from any finite start. Almost surely is the name for that kind of always. It means the chance he is still walking, after a very long time, shrinks to 0. The shrinking can be slow.</p>
-  <p>The average wait does not settle on a number. It is infinite. A few walks wander so far out, and last so long, that they pull the average up without a bound. So he falls almost surely, and the average time to fall is infinite.</p>
+  <h3>What if it’s fifty-fifty?</h3>
+  <p>This is the bit I find odd. Give him a fair coin and he eventually falls with probability 1, however far back he starts. Now ask how long that takes on average. The answer is infinite. Every so often he wanders a long way to the right, and those long walks are common enough to make the average diverge.</p>
+  <p>If he’s more likely to step left, he also falls with probability 1. This time there’s a finite average, <var>x</var> / (2<var>p</var> − 1) steps. Try reversing the original odds. At <var>p</var> = 2/3, starting four steps away, that comes to 12 steps.</p>
 
-  <h3>What if more steps point away?</h3>
-  <p>Tip it the other way, so <var>p</var> is less than 1/2. A step away is now the more common one, and a farther start can save him. The chance he eventually falls from <var>x</var> is (<var>p</var>/<var>q</var>)<sup><var>x</var></sup>, which is less than 1. The chance he never falls is 1 − (<var>p</var>/<var>q</var>)<sup><var>x</var></sup>. Among the walks that do fall, the average time is <var>x</var> / (1 − 2<var>p</var>).</p>
-  <p>If <var>p</var> is 0, every step goes away. He starts off the cliff, so the chance he falls is 0. There is no average among people who fall, because nobody does.</p>
-
-  <h3>What does the starting distance do?</h3>
-  <p><var>x</var> is only the length of path he starts with. When <var>p</var> is at least 1/2, stretching that path delays the fall, and he still falls. When <var>p</var> is less than 1/2, each extra step of distance multiplies the chance of falling by <var>p</var>/<var>q</var>. That number is smaller than 1, so the danger shrinks. At <var>p</var> = 1/3, a start of 1 falls with chance 1/2. A start of 2 falls with chance 1/4.</p>
-
-  <h3>What if he only gets <var>n</var> steps?</h3>
-  <p>You can stop the question early. After <var>n</var> steps, has he fallen on that exact step?</p>
+  <h3>OK, but what about those 40 steps?</h3>
+  <p>Suppose he starts four steps away. The earliest he can fall is step 4, with four lefts in a row. Could he fall on step 5? A step to the right costs him two moves, one to go right and one to get back. So the next possible fall is on step 6, then 8, then 10.</p>
+  <p>For the chance of falling <em>by</em> step 40, add up the chances of first reaching the cliff on each of those steps through 40. If you want to calculate it, the chance of a first fall on step <var>n</var> is</p>
   <p class="formula">P(first fall at step <var>n</var>) = (<var>x</var> / <var>n</var>) × C(<var>n</var>, (<var>n</var> + <var>x</var>) / 2) × <var>p</var><sup>(<var>n</var> + <var>x</var>) / 2</sup> × <var>q</var><sup>(<var>n</var> − <var>x</var>) / 2</sup></p>
-  <p>That chance is 0 unless <var>n</var> is at least <var>x</var>, and <var>n</var> and <var>x</var> are both even or both odd. Those are the only steps where he can land on the cliff. The <var>x</var>/<var>n</var> in front keeps the paths that arrive at 0 on that step, and leaves out the ones that arrived earlier and already stopped. Add these chances for every allowed step up to <var>n</var>, and you get the chance he has already fallen by then.</p>
+  <p>Here C counts the ways to choose which steps go left. The factor <var>x</var>/<var>n</var> keeps just the paths that first reach the edge on the last move. The chance is zero if <var>n</var> is smaller than <var>x</var> or if one is odd and the other even.</p>
+  <p>Anyone still walking at step 40 might fall on step 42, or much later, or never. Switch to Forever to see how much each possibility counts for. The simulated walks still stop after 2,000 steps.</p>
 
-  <h3>Where is he standing?</h3>
-  <p>After <var>n</var> steps, the bar at 0 is everyone who has already fallen. The other bars are the walks still a whole number of steps away from the cliff, the ones who have not touched it. Make <var>n</var> longer and the bar at 0 takes in more of them. They are sliding into the cliff. If his steps point away, some share never joins that bar. On the timing chart, that leftover is the one marked never.</p>
-
-  <h3>What if the walk never stops?</h3>
-  <p>Forever means you take the limit off <var>n</var> and ask whether he falls at some step, however late. The three cases above are the answer to that question. A drawing still has to stop, so the pictures on this page stop at a large step. The question does not. When <var>p</var> is at least 1/2, the people who have not fallen by the stop are a tail that keeps thinning, and in the end that tail is empty. When <var>p</var> is less than 1/2, part of what is left is not a late fall. It is an escape, the chance 1 − (<var>p</var>/<var>q</var>)<sup><var>x</var></sup>.</p>
-
-  <h3>Five places worth a look</h3>
+  <h3>A few settings to try</h3>
   <ul class="try-list">
     <li>
-      <p><strong>A fair coin, from any start.</strong> The chance he falls is 1. The average time is infinite.</p>
+      <p><strong>A fair coin.</strong> Move him as far back as you like. What happens to his chance of eventually falling?</p>
       <button type="button" class="text-link" data-try="fair">Try this</button>
     </li>
     <li>
@@ -238,15 +231,15 @@
       <button type="button" class="text-link" data-try="third-1">Try this</button>
     </li>
     <li>
-      <p><strong>The same chance, starting two steps away.</strong> The chance he eventually falls is 1/4. One more step of distance cut it in half.</p>
+      <p><strong>Start him two steps away.</strong> Same odds on each step, but now his chance of eventually falling is 1/4.</p>
       <button type="button" class="text-link" data-try="third-2">Try this</button>
     </li>
     <li>
-      <p><strong><var>p</var> = 1.</strong> Every step goes toward the cliff. The chance he falls is 1.</p>
+      <p><strong><var>p</var> = 1.</strong> He walks straight off. You can say exactly when.</p>
       <button type="button" class="text-link" data-try="certain">Try this</button>
     </li>
     <li>
-      <p><strong><var>p</var> = 0, and he does not start on the cliff.</strong> Every step goes away. The chance he falls is 0.</p>
+      <p><strong><var>p</var> = 0.</strong> He walks away every time.</p>
       <button type="button" class="text-link" data-try="escape">Try this</button>
     </li>
   </ul>
@@ -256,6 +249,6 @@
 </article>
 </main>
 <footer class="wrap footer"><a href="/">Federico Cavaletto</a></footer>
-<noscript><p class="noscript-note">The picture needs JavaScript to move. The story and the exact results on this page are still here.</p></noscript>
+<noscript><p class="noscript-note">Turn on JavaScript to run the walks. You can also read the maths below the charts.</p></noscript>
 </body>
 </html>
