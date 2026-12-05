@@ -11,7 +11,7 @@
 @media(max-width:750px){.cliff-intro{grid-template-columns:1fr}}
 .lab-heading{font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,3vw,2.15rem);letter-spacing:-.02em;margin:2.4rem 0 1rem}
 
-.chart-card,.notice,.readouts{background:var(--white);border:1px solid var(--line)}
+.chart-card{background:var(--white);border:1px solid var(--line)}
 .stage{min-height:16rem}
 .stage svg{display:block;width:100%;height:auto}
 .stage-status{margin-top:.7rem;font-size:.98rem;line-height:1.55;color:#2c3428}
@@ -30,22 +30,7 @@
 .cliff-page .button{gap:.4rem;justify-content:center;font-size:.9rem;min-height:44px;padding:.55rem .8rem}
 .cliff-page button:disabled{opacity:.4}
 
-.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:1rem}
-.readouts:focus{outline:2px solid var(--blue);outline-offset:3px}
-.readout{padding:1rem 1.1rem 1.05rem}
-.readout + .readout{border-left:1px solid var(--line)}
-.readout h3{font-size:.95rem;font-weight:500;line-height:1.35}
-.readout-exact{font-family:var(--serif);font-size:clamp(1.8rem,3vw,2.5rem);line-height:1.1;color:var(--blue);letter-spacing:-.03em;margin-top:.35rem}
-.readout-caption,.readout-sim{font-size:.9rem;line-height:1.4;color:#2c3428;margin-top:.25rem}
-.readout-sim{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
-.readout-note{max-width:48rem;margin-top:.75rem;font-size:.95rem;line-height:1.6;color:#2c3428}
 
-.notice{margin-top:1.15rem;padding:1.05rem 1.2rem 1.15rem;border-left:3px solid var(--blue)}
-.notice.toward{border-left-color:#a96138}
-.notice.away{border-left-color:var(--green)}
-.notice h2{font-family:var(--serif);font-weight:400;font-size:1.55rem;letter-spacing:-.02em;margin:.2rem 0 .55rem}
-.notice p{font-size:1.02rem;line-height:1.65;color:#243024}
-.notice p + p{margin-top:.65rem}
 
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.1rem;list-style:none;padding:0;margin:.2rem 0 .8rem;font-size:.9rem;color:#243024}
 .legend li{display:flex;align-items:center;gap:.45rem}
@@ -56,49 +41,27 @@
 .swatch.watched{background:var(--blue);box-shadow:0 0 0 2px var(--white),0 0 0 3px var(--blue);border-radius:50%}
 .swatch.horizon{background:transparent;border-top:2px dashed var(--blue);height:0;width:1.1rem;border-radius:0}
 
-.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 .chart-card{padding:1rem 1rem 1.05rem;min-width:0}
 .chart-card h3{font-family:var(--serif);font-weight:400;font-size:1.35rem;letter-spacing:-.02em;line-height:1.25}
-.chart-card .filter-chips{margin:.7rem 0 .2rem}
 .chart-plot{min-height:12rem;margin-top:.55rem}
 .chart-plot svg{display:block;width:100%;height:auto;overflow:visible}
 .chart-note{margin-top:.65rem;font-size:.95rem;line-height:1.55;color:#243024}
 .chart-axis-label{font-size:.8rem;fill:#243024;font-family:var(--mono)}
 
-.forever-story p{font-size:1.02rem;line-height:1.65;color:#243024;margin-top:.75rem}
-.forever-lead{font-family:var(--serif);font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.2;color:var(--blue);letter-spacing:-.02em;margin-top:.8rem}
-.composition{display:flex;width:100%;height:.8rem;margin-top:.85rem;background:var(--line);border-radius:2px;overflow:hidden}
-.composition span{display:block;height:100%;min-width:2px}
-.composition .by{background:var(--blue)}
-.composition .later{background:#8aa0e0}
-.composition .never{background:var(--orange)}
-.mass-list{list-style:none;padding:0;margin:.7rem 0 0}
-.mass-list li{font-size:.95rem;line-height:1.45;padding:.28rem 0;border-top:1px solid var(--line);color:#243024}
 
 .math-block{max-width:46rem;margin-top:2.4rem}
 .math-block h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,3vw,2.15rem);letter-spacing:-.02em}
 .math-block h3{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:1.4rem 0 .45rem}
 .math-block p{font-size:1.02rem;line-height:1.7;color:#2c3428;margin-bottom:.7rem}
-.right-now{background:#e7ecfc;border-left:3px solid var(--blue);padding:.85rem 1rem;margin-top:1rem}
-.formula{font-family:var(--serif);font-size:1.05rem;line-height:1.55}
-.try-list{list-style:none;padding:0;margin:0}
-.try-list li{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-top:1px solid var(--line);padding:.85rem 0}
-.try-list p{margin:0;font-size:1rem;line-height:1.5}
-.try-list .text-link{color:var(--blue);white-space:nowrap;font-size:.95rem;border:0;padding:.4rem 0}
 .cliff .post-back{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line)}
 .cliff .post-back a{color:var(--blue);font-weight:500}
 .cliff .post-back a:hover{text-decoration:underline;text-underline-offset:.16em}
 
 @media(max-width:900px){
-  .chart-grid{grid-template-columns:1fr}
-  .readouts{grid-template-columns:1fr}
-  .readout + .readout{border-left:0;border-top:1px solid var(--line)}
 }
 @media(max-width:650px){
   .cliff.wrap{padding-top:1.6rem}
-  .try-list li{align-items:flex-start;flex-direction:column;gap:.2rem}
   .stage{min-height:12rem}
-  .readouts{scroll-margin-top:3.5rem}
 }
 
 
@@ -126,7 +89,7 @@
 #walk-squares.waiting{opacity:.35}
 #batch-result:not(:empty){margin-top:.65rem}
 #distance-chart{min-height:0;margin:1rem 0 .75rem}
-.cliff > :is(.walk-guide,.math-block,.lab-heading,.cliff-instructions,.readout-note,.notice,#legend,.post-back){max-width:none;margin-inline:auto}
+.cliff > :is(.walk-guide,.math-block,.lab-heading,.cliff-instructions,.post-back){max-width:none;margin-inline:auto}
 .guide-figure .guide-probability{margin-bottom:1rem}
 .guide-batch .guide-probability{grid-column:1/-1;margin-bottom:0}
 .guide-probability input[type="range"]{display:block}
@@ -153,3 +116,13 @@
 .playback-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.7rem}
 #limit-result{margin-top:.8rem}
 @media(max-width:750px){.scenario-settings,.playback-grid{grid-template-columns:1fr}}
+
+.run-comparison,.odds-formula{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1rem 0}
+.run-comparison caption,.odds-formula caption{text-align:left;padding-bottom:.6rem;font-weight:500}
+.run-comparison th,.run-comparison td,.odds-formula th,.odds-formula td{padding:.7rem clamp(.35rem,1.3vw,1rem);text-align:left;border-bottom:1px solid var(--line);line-height:1.45}
+.run-comparison thead,.odds-formula thead{background:var(--white)}
+.run-comparison tbody th{font-weight:400}
+.run-comparison td{font-weight:600}
+.odds-examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:start}
+.math-block .derivation-line{background:var(--white);border-left:3px solid var(--blue);padding:.65rem 1rem;margin:1rem 0;font:1.18rem/1.6 var(--serif)}
+@media(max-width:950px){.odds-examples{grid-template-columns:1fr}}

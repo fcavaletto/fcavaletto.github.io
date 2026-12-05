@@ -134,7 +134,7 @@
 </div>
 
 <h2 id="lab" tabindex="-1" class="lab-heading">The full simulator</h2>
-<p class="cliff-instructions">Here you can watch a whole batch of walks from the same starting point. Press Play and follow the big dot. That’s one man’s walk. The line underneath traces his distance from the edge as he goes. The numbers below the animation tell you how the whole batch ended.</p>
+<p class="cliff-instructions">Here you can watch a whole batch of walks from the same starting point. Press Play and follow the big dot. That’s one man’s walk. The line underneath traces his distance from the edge as he goes. The table below compares the finished batch with the prediction.</p>
 <div class="guide-figure simulator">
   <div class="scenario-settings">
     <div class="guide-probability">
@@ -211,118 +211,79 @@
   </details>
 </div>
 
-<section class="readouts" id="readouts" aria-labelledby="readouts-title" tabindex="-1">
-  <h2 id="readouts-title" class="sr-only">The exact answers, and this batch of walks</h2>
-  <div class="readout">
-    <h3>Chance of falling</h3>
-    <p class="readout-exact" id="exact-fall">—</p>
-    <p class="readout-caption" id="exact-fall-label">Exact, by step 40</p>
-    <p class="readout-sim"><span class="swatch sim" aria-hidden="true"></span> <span id="sim-fall">—</span> <span id="sim-fall-label">This batch, by step 40</span></p>
-  </div>
-  <div class="readout">
-    <h3>Average steps among walks that fell</h3>
-    <p class="readout-exact" id="exact-mean">—</p>
-    <p class="readout-caption" id="exact-mean-label">Exact average, by step 40</p>
-    <p class="readout-sim"><span class="swatch sim" aria-hidden="true"></span> <span id="sim-mean">—</span> <span id="sim-mean-label">This batch, average by step 40</span></p>
-  </div>
-  <div class="readout">
-    <h3>Still walking</h3>
-    <p class="readout-exact" id="exact-still">—</p>
-    <p class="readout-caption" id="exact-still-label">Exact, still walking after 40 steps</p>
-    <p class="readout-sim"><span class="swatch sim" aria-hidden="true"></span> <span id="sim-still">—</span> <span id="sim-still-label">This batch, still walking</span></p>
-  </div>
-</section>
-<p id="readout-note" class="readout-note"></p>
-<p id="live-summary" class="sr-only" aria-live="polite"></p>
-
-<section class="notice" id="notice" aria-labelledby="notice-title">
-  <h2 id="notice-title">What if he keeps walking?</h2>
-  <div id="notice-body">
-    <p>With these odds, each extra step of starting distance cuts his chance of eventually falling in half. One step from the edge it’s 1/2. Four steps away it’s 1/16.</p>
-  </div>
+<section id="readouts" aria-labelledby="results-title">
+  <h2 class="lab-heading" id="results-title">How did this run compare?</h2>
+  <p>The expected column comes from the step probabilities. The other column is what happened when we ran those walks. Try another batch with the same settings and see how close it comes.</p>
+  <table class="run-comparison">
+    <caption id="run-caption">100 walks, each followed for up to 40 steps.</caption>
+    <thead><tr><th scope="col">What we’re measuring</th><th scope="col">Expected</th><th scope="col">This run</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Walks that fell</th><td id="expected-fall">—</td><td id="observed-fall">—</td></tr>
+      <tr><th scope="row">Average steps to fall, among those that fell</th><td id="expected-wait">—</td><td id="observed-wait">—</td></tr>
+    </tbody>
+  </table>
+  <p id="run-error" role="status"></p>
 </section>
 
-<h2 class="lab-heading">What changes the odds?</h2>
-<p class="cliff-instructions">The first chart keeps his starting distance fixed and changes his chance of stepping right. The second keeps the odds fixed and moves him closer to or farther from the cliff. The blue line is the calculated chance of falling. The orange dot is what happened in your batch.</p>
-<ul class="legend" id="legend">
-  <li><span class="swatch exact"></span> <span id="legend-exact">Exact, by step 40</span></li>
-  <li><span class="swatch horizon" id="legend-horizon-swatch" hidden></span> <span id="legend-horizon" hidden>Exact, by step 2,000</span></li>
-  <li><span class="swatch sim"></span> <span id="legend-sim">This batch, by step 40</span></li>
-</ul>
-<div class="chart-grid">
-  <article class="chart-card">
-    <h3 id="chart-p-title">What if he’s more likely to step right?</h3>
-    <div id="chart-p" class="chart-plot"></div>
-    <p id="chart-p-note" class="chart-note"></p>
-  </article>
-  <article class="chart-card">
-    <h3 id="chart-x-title">What if he starts farther away?</h3>
-    <div id="chart-x" class="chart-plot"></div>
-    <p id="chart-x-note" class="chart-note"></p>
-  </article>
-  <article class="chart-card">
-    <h3 id="chart-time-title">When does he fall?</h3>
-    <div class="filter-chips" id="fall-toggle" role="group" aria-label="How to look at the fall times">
-      <button type="button" class="chip active" id="fall-mass" aria-pressed="true">All the walks</button>
-      <button type="button" class="chip" id="fall-conditional" aria-pressed="false">Just the ones who fell</button>
-    </div>
-    <div id="chart-time-plot" class="chart-plot"></div>
-    <div id="forever-story" hidden></div>
-    <p id="chart-time-note" class="chart-note"></p>
-  </article>
-  <article class="chart-card">
-    <h3 id="chart-pos-title">Where he is after 40 steps</h3>
-    <p class="chart-note">Read distance along the bottom. A taller bar means more walkers ended up at that distance.</p>
-    <div id="chart-pos" class="chart-plot"></div>
-    <p id="chart-pos-note" class="chart-note"></p>
-  </article>
-</div>
+<section aria-labelledby="odds-title">
+  <h2 class="lab-heading" id="odds-title">What changes the odds?</h2>
+  <p class="cliff-instructions">Let’s put him back on position 1 with a 2/3 chance of stepping right. The chance he eventually falls is 50%. Now try changing one thing at a time. Each graph below comes from the maths, so you’d get the same curve every time you drew it.</p>
+  <div class="odds-examples">
+    <article class="chart-card">
+      <h3>Change his chance of stepping right</h3>
+      <p class="chart-note">Keep him one step from the edge and give him as long as he likes. Move across the graph from left to right. How much does it help him to be more likely to step away?</p>
+      <div id="odds-bias" class="chart-plot" aria-hidden="true"></div>
+      <p class="chart-note">The flat bit goes all the way to 50%. Even with a fair coin, he eventually comes back to the edge with probability 1. Once he favours the right, he has a chance of getting so far away that he never returns. At 2/3 right, half the walks eventually fall. At 3/4 right, only a third do.</p>
+    </article>
+    <article class="chart-card">
+      <h3>Move him back a step</h3>
+      <p class="chart-note">Keep his chance of stepping right at 2/3 and leave the time limit off. Now each dot is a different starting position. From position 2, he has to get to 1 before he can fall.</p>
+      <div id="odds-distance" class="chart-plot" aria-hidden="true"></div>
+      <p class="chart-note">Getting from 2 to 1 is the same one-step journey as getting from 1 to 0. Each has a 50% chance of ever happening. Put them together and you get 25%. One more step back cuts that to 12.5%. That’s why the biggest drop on the graph is the first one.</p>
+    </article>
+    <article class="chart-card">
+      <h3>Give him a little longer</h3>
+      <p class="chart-note">Back to position 1 and 2/3 right. This time the horizontal axis is the number of steps you’re willing to wait. The height is the chance he’s already fallen by then.</p>
+      <div id="odds-time" class="chart-plot" aria-hidden="true"></div>
+      <p class="chart-note">After one step you’ve counted the walks that went straight off the edge, 1/3 of the total. Step 2 adds nobody. Anyone who went right is on 2 and still needs two lefts to fall. Step 3 picks up those extra falls. Give him longer and the total creeps towards 50% as you count more routes back.</p>
+    </article>
+  </div>
+</section>
 
 <section class="math-block" aria-labelledby="math-title">
   <h2 id="math-title">Where do those numbers come from?</h2>
-  <p id="right-now" class="right-now"></p>
 
-  <h3>Start him one step from the edge</h3>
-  <p>My first guess here would be 1/3. That’s his chance of stepping straight off the cliff. But say he steps right. He’s bought himself some time. He can still come back.</p>
-  <p>Try swapping the odds for a minute. He now steps left 2/3 of the time on average, so if he keeps going he eventually reaches the cliff with probability 1. Take any route that gets him there. It has exactly one more left than right, since he started one step away.</p>
-  <p>How likely is that same route under the original odds? Pair up the lefts and rights. Each pair costs a factor of (1/3) × (2/3) either way round. That leaves one extra left, and its chance just went from 2/3 to 1/3. So the whole route is half as likely. That goes for <em>every</em> route that ends in a fall. Add them up and you get half of 1.</p>
-  <p>Now start him four steps away. Any route that ends at the cliff has four extra lefts, so this time his chance is (1/2)<sup>4</sup>, or 1 in 16.</p>
-  <p>More generally, if <var>p</var> is his chance of stepping left, <var>q</var> = 1 − <var>p</var> and he’s more likely to step right, the answer from <var>x</var> steps away is (<var>p</var>/<var>q</var>)<sup><var>x</var></sup>. For 0 &lt; <var>p</var> &lt; 1/2, the walks that do fall take an average of <var>x</var> / (1 − 2<var>p</var>) steps. At <var>p</var> = 0 he could walk all night without taking a single step left.</p>
+  <h3>One step from the cliff</h3>
+  <p>He’s on 1. A left step takes him to 0 and he falls. A right step takes him to 2. Let’s call his chance of <em>ever</em> falling from 1 <var>h</var>. We know one piece of it already. He goes straight off on his first step with probability 1/3. What about the 2/3 of the time he goes right?</p>
+  <p>From 2, he first has to reach 1. What’s the chance of that? It’s <var>h</var> again. Imagine covering up the numbers and watching until he first gets one place to the left of where he started. The odds on each step are the same wherever you put him. He can wander as far right as he likes along the way.</p>
+  <p>If he gets back to 1, he’s in precisely the situation he started in. His next step doesn’t depend on how he got there. So the chance of completing both parts, 2 to 1 and then 1 to 0, is <var>h</var> × <var>h</var>. We can now add up the two ways his first step could go.</p>
+  <p class="derivation-line"><var>h</var> = 1/3 + (2/3)<var>h</var>²</p>
+  <p>Multiply by 3 and move everything to one side. You get 2<var>h</var>² − 3<var>h</var> + 1 = 0, which factors as (2<var>h</var> − 1)(<var>h</var> − 1) = 0. That gives two possible answers, 1/2 and 1. Both are perfectly good probabilities. How do we tell which one is ours?</p>
 
-  <h3>What if it’s fifty-fifty?</h3>
-  <p>This is the bit I find odd. Give him a fair coin and he eventually falls with probability 1, however far back he starts. Now ask how long that takes on average. The answer is infinite. Every so often he wanders a long way to the right, and those long walks are common enough to make the average diverge.</p>
-  <p>If he’s more likely to step left, he also falls with probability 1. This time there’s a finite average, <var>x</var> / (2<var>p</var> − 1) steps. Try reversing the original odds. At <var>p</var> = 2/3, starting four steps away, that comes to 12 steps.</p>
+  <h3>Swap left and right for a minute</h3>
+  <p>Give him a 2/3 chance of going <em>left</em>. Call his new chance of falling from 1 <var>k</var>. The same first-step argument gives <var>k</var> = 2/3 + (1/3)<var>k</var>². This time the equation factors as (<var>k</var> − 1)(<var>k</var> − 2) = 0. A probability of 2 would be 200%, so we can cross that one out. With the odds swapped, he eventually falls with probability 1.</p>
+  <p>Now take one route that ends in a fall. Say he goes right, left, left. Under the original odds its probability is (2/3) × (1/3) × (1/3). Under the swapped odds it’s (1/3) × (2/3) × (2/3). The first two factors give the same product. The extra left is half as likely under the original odds.</p>
+  <p>That works for <em>every</em> route from 1 that ends in a fall. However long the route takes, it must have exactly one more left than right. Pair each right with a left and you’re left with the same factor of 1/2. We stop each route at its first fall, so a walk can only follow one of these routes. Their probabilities add up to 1 under the swapped odds. Halve the probability of each route and their total is <strong>1/2 under our original odds</strong>.</p>
 
-  <h3>OK, but what about those 40 steps?</h3>
-  <p>Suppose he starts four steps away. The earliest he can fall is step 4, with four lefts in a row. Could he fall on step 5? A step to the right costs him two moves, one to go right and one to get back. So the next possible fall is on step 6, then 8, then 10.</p>
-  <p>For the chance of falling <em>by</em> step 40, add up the chances of first reaching the cliff on each of those steps through 40. If you want to calculate it, the chance of a first fall on step <var>n</var> is</p>
-  <p class="formula">P(first fall at step <var>n</var>) = (<var>x</var> / <var>n</var>) × C(<var>n</var>, (<var>n</var> + <var>x</var>) / 2) × <var>p</var><sup>(<var>n</var> + <var>x</var>) / 2</sup> × <var>q</var><sup>(<var>n</var> − <var>x</var>) / 2</sup></p>
-  <p>Here C counts the ways to choose which steps go left. The factor <var>x</var>/<var>n</var> keeps just the paths that first reach the edge on the last move. The chance is zero if <var>n</var> is smaller than <var>x</var> or if one is odd and the other even.</p>
-  <p>Anyone still walking at step 40 might fall on step 42, or much later, or never. Choose “Any number of steps” to see how much each possibility counts for. The simulated walks still stop after 2,000 steps.</p>
+  <h3>Suppose he starts at 4</h3>
+  <p>To fall from 4 he has to reach 3, then 2, then 1, then 0. Each time he first reaches the next position, the chance of ever reaching the one below it is 1/2 again. So his chance is (1/2)⁴ = 1/16, or 6.25%. From any starting distance <var>x</var>, the same argument gives <var>h</var><sup><var>x</var></sup>. Those four crossings could take hundreds of steps.</p>
 
-  <h3>A few settings to try</h3>
-  <ul class="try-list">
-    <li>
-      <p><strong>A fair coin.</strong> Move him as far back as you like. What happens to his chance of eventually falling?</p>
-      <button type="button" class="text-link" data-try="fair">Try this</button>
-    </li>
-    <li>
-      <p><strong>A 2/3 chance of stepping right, starting one step away.</strong> The chance he eventually falls is 1/2.</p>
-      <button type="button" class="text-link" data-try="third-1">Try this</button>
-    </li>
-    <li>
-      <p><strong>Start him two steps away.</strong> Same odds on each step, but now his chance of eventually falling is 1/4.</p>
-      <button type="button" class="text-link" data-try="third-2">Try this</button>
-    </li>
-    <li>
-      <p><strong>Always step left.</strong> He walks straight off. You can say exactly when.</p>
-      <button type="button" class="text-link" data-try="certain">Try this</button>
-    </li>
-    <li>
-      <p><strong>Always step right.</strong> He walks away every time.</p>
-      <button type="button" class="text-link" data-try="escape">Try this</button>
-    </li>
-  </ul>
+  <h3>What if the chance of stepping right changes?</h3>
+  <p>Write <var>q</var> for the chance of stepping right and <var>p</var> = 1 − <var>q</var> for stepping left. From position 1, the chance of falling straight away is now <var>p</var>. The chance of going right and eventually making both crossings back is <var>q</var><var>h</var>². The same equation still works.</p>
+  <p class="derivation-line"><var>h</var> = <var>p</var> + <var>q</var><var>h</var>²</p>
+  <p>Bring <var>h</var> over to the right. Since <var>p</var> + <var>q</var> = 1, you can factor the result as (<var>h</var> − 1)(<var>q</var><var>h</var> − <var>p</var>) = 0. The candidates are 1 and <var>p</var>/<var>q</var> whenever <var>q</var> is positive.</p>
+  <p>If left steps are more likely, <var>p</var>/<var>q</var> is bigger than 1, leaving 1 as the only possible answer. With a fair coin both candidates equal 1. If right steps are more likely, swap the odds as we did above. Every falling route from 1 has one extra left, so its original probability is <var>p</var>/<var>q</var> times its probability under the swapped odds. That gives <var>h</var> = <var>p</var>/<var>q</var>.</p>
+  <table class="odds-formula"><caption>Chance of eventually falling from position <var>x</var>, for <var>x</var> ≥ 1</caption>
+    <thead><tr><th scope="col">Chance of stepping right</th><th scope="col">Chance of eventually falling</th></tr></thead>
+    <tbody><tr><td>50% or less</td><td>1</td></tr><tr><td>More than 50%</td><td>(<var>p</var>/<var>q</var>)<sup><var>x</var></sup></td></tr></tbody>
+  </table>
+  <p>For example, at 3/4 right you get <var>p</var>/<var>q</var> = (1/4)/(3/4) = 1/3. From two steps away that’s (1/3)² = 1/9. At the extremes you can do it in your head. If every step goes left, he falls in exactly <var>x</var> steps. If every step goes right, he never falls.</p>
+
+  <h3>How do we count only the first 40 steps?</h3>
+  <p>Start at 1 again. With three steps available he can fall on the first left, or by going right, left, left. That’s 1/3 + (2/3)(1/3)² = 11/27, about 40.7%. The other routes that eventually bring the total to 50% all take longer.</p>
+  <p>Listing routes gets tedious pretty quickly. Instead, call the chance of falling within <var>n</var> steps from position <var>x</var> <var>F</var>(<var>x</var>, <var>n</var>). After his first move he has one fewer step left, so we can split the calculation in two.</p>
+  <p class="derivation-line">F(x, n) = p × F(x − 1, n − 1) + q × F(x + 1, n − 1)</p>
+  <p>There are two easy starting values. At position 0 he’s already fallen, so F(0, n) = 1. With zero steps left, anyone still on the path has F(x, 0) = 0. Use those values to work out the chances with one step left, then two, and so on up to 40. You can change the odds or starting position and use exactly the same calculation.</p>
 </section>
 
 <p class="post-back"><a href="/explorations.html">All explorations</a></p>

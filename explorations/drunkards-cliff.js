@@ -18,13 +18,11 @@
     customLimit: false,
     count: 100,
     speed: 8,
-    fallView: 'mass',
     playing: false,
     t: 0,
     steps: 40,
     exact: null,
-    sim: null,
-    curves: null
+    sim: null
   };
 
   const $ = (id) => document.getElementById(id);
@@ -62,7 +60,7 @@
   }
 
   function distanceLabel(x) {
-    return x + (x === 1 ? ' step' : ' steps');
+    return formatInt(x) + (x === 1 ? ' step' : ' steps');
   }
 
   function formatSteps(v) {
@@ -129,7 +127,7 @@
     $('custom-limit').hidden = !state.customLimit || state.forever;
     $('n-input').value = String(state.n);
     $('n-help').textContent = state.forever
-      ? 'The calculated chance allows any number of steps. We stop the simulated walks at step ' + formatInt(HORIZON) + '.'
+      ? 'His chance of eventually falling is ' + formatProb(math.eventualFall(state.p, state.x)) + '. For the comparison below, each simulated walk gets up to ' + formatInt(HORIZON) + ' steps.'
       : '';
 
     $('count-readout').textContent = String(state.count);
@@ -140,46 +138,6 @@
     $('btn-play').disabled = state.playing || state.t >= state.steps;
     $('btn-pause').disabled = !state.playing;
     $('btn-step').disabled = state.t >= state.steps;
-    $('fall-mass').classList.toggle('active', state.fallView === 'mass');
-    $('fall-conditional').classList.toggle('active', state.fallView === 'conditional');
-    $('fall-mass').setAttribute('aria-pressed', state.fallView === 'mass' ? 'true' : 'false');
-    $('fall-conditional').setAttribute('aria-pressed', state.fallView === 'conditional' ? 'true' : 'false');
-  }
-
-  function curveP(forever, steps) {
-    const xs = [];
-    for (let i = 0; i <= 100; i++) xs.push(i / 100);
-    xs.push(1 - state.p);
-    xs.sort((a, b) => a - b);
-    const points = [];
-    const horizonPoints = [];
-    let prev = null;
-    for (let i = 0; i < xs.length; i++) {
-      const q = xs[i];
-      const p = 1 - q;
-      if (prev != null && Math.abs(q - prev) < 1e-12) continue;
-      prev = q;
-      points.push({
-        x: q,
-        y: forever ? math.eventualFall(p, state.x) : math.firstPassage(p, state.x, steps).total
-      });
-      if (forever) horizonPoints.push({ x: q, y: math.firstPassage(p, state.x, HORIZON).total });
-    }
-    return { points, horizonPoints };
-  }
-
-  function curveX(forever, steps) {
-    const maxX = Math.max(16, state.x);
-    const points = [];
-    const horizonPoints = [];
-    for (let x = 1; x <= maxX; x++) {
-      points.push({
-        x,
-        y: forever ? math.eventualFall(state.p, x) : math.firstPassage(state.p, x, steps).total
-      });
-      if (forever) horizonPoints.push({ x, y: math.firstPassage(state.p, x, HORIZON).total });
-    }
-    return { points, horizonPoints, maxX };
   }
 
   function compute() {
@@ -189,9 +147,6 @@
     state.t = 0;
     try {
       const fp = math.firstPassage(state.p, state.x, steps);
-      const dist = math.distribution(state.p, state.x, steps);
-      const eventual = math.eventualFall(state.p, state.x);
-      const mean = math.meanTime(state.p, state.x);
       const sim = math.simulate({
         p: state.p,
         x: state.x,
@@ -199,16 +154,13 @@
         count: state.count,
         pathCount: Math.min(70, state.count)
       });
-      state.exact = { fp, dist, eventual, mean, steps };
+      state.exact = fp;
       state.sim = sim;
-      state.curves = {
-        p: curveP(state.forever, state.n),
-        x: curveX(state.forever, state.n)
-      };
+      $('run-error').textContent = '';
       render();
     } catch (error) {
       console.error(error);
-      $('live-summary').textContent = 'The picture hit a problem while recomputing. Move a control and it will try again.';
+      $('run-error').textContent = 'The picture hit a problem while recomputing. Move a control and it will try again.';
     }
   }
 
@@ -216,361 +168,38 @@
     syncControls();
     drawStage();
     renderReadouts();
-    renderNotice();
-    renderCharts();
-    renderRightNow();
-    announce();
-  }
-
-  function exactFallDisplay() {
-    if (state.forever) return state.exact.eventual;
-    return state.exact.fp.total;
-  }
-
-  function exactMeanDisplay() {
-    if (state.forever) return state.exact.mean.value;
-    return state.exact.fp.meanGiven;
-  }
-
-  function exactStillDisplay() {
-    if (state.forever) return 1 - state.exact.eventual;
-    return Math.max(0, 1 - state.exact.fp.total);
   }
 
   function renderReadouts() {
-    const steps = state.steps;
-    $('exact-fall').textContent = formatProb(exactFallDisplay());
-    $('sim-fall').textContent = formatProb(state.sim.fallRate);
-    $('exact-mean').textContent = formatSteps(exactMeanDisplay());
-    $('sim-mean').textContent = formatSteps(state.sim.meanTime);
-    $('exact-still').textContent = formatProb(exactStillDisplay());
-    $('sim-still').textContent = formatProb(state.sim.stillWalking);
-
-    if (state.forever) {
-      $('exact-fall-label').textContent = 'Exact, if the walk never stops';
-      $('sim-fall-label').textContent = 'This batch, by step ' + formatInt(steps);
-      const mean = state.exact.mean;
-      $('exact-mean-label').textContent = mean.kind === 'conditional'
-        ? 'Exact average, among those who do fall'
-        : mean.kind === 'infinite'
-          ? 'Exact average, with no time limit'
-          : mean.kind === 'never'
-            ? 'Exact: he does not fall'
-            : 'Exact average';
-      $('sim-mean-label').textContent = 'This batch, if he fell by step ' + formatInt(steps);
-      $('exact-still-label').textContent = 'Exact chance he never falls';
-      $('sim-still-label').textContent = 'This batch, still walking at step ' + formatInt(steps);
-      $('readout-note').textContent = foreverReadoutNote();
-    } else {
-      const within = 'by step ' + state.n;
-      $('exact-fall-label').textContent = 'Exact, ' + within;
-      $('sim-fall-label').textContent = 'This batch, ' + within;
-      $('exact-mean-label').textContent = 'Exact average, ' + within;
-      $('sim-mean-label').textContent = 'This batch, average ' + within;
-      $('exact-still-label').textContent = 'Exact, still walking after ' + state.n + ' steps';
-      $('sim-still-label').textContent = 'This batch, still walking';
-      $('readout-note').textContent = 'Blue is the calculated result. Orange is what happened in these ' + formatInt(state.count) + ' walks. Choose Run another batch to see how much the result varies.';
-    }
+    const expected = state.exact;
+    const run = state.sim;
+    $('run-caption').textContent = formatInt(state.count) + ' walks, each followed for up to ' + distanceLabel(state.steps) + '.';
+    $('expected-fall').textContent = formatProb(expected.total);
+    $('observed-fall').textContent = formatProb(run.fallRate) + ' (' + run.fell + ' of ' + state.count + ')';
+    $('expected-wait').textContent = expected.meanGiven == null ? 'No falls expected' : formatSteps(expected.meanGiven);
+    $('observed-wait').textContent = run.fell ? formatSteps(run.meanTime) : 'No falls in this run';
   }
 
-  function foreverReadoutNote() {
-    return 'Blue gives the answer with no step limit. The orange numbers come from walks we stopped at step ' + formatInt(HORIZON) + '. Some of the people still on the path then could fall later.';
-  }
-
-  function renderNotice() {
-    const reg = math.regime(state.p);
-    const notice = $('notice');
-    notice.className = 'notice' + (reg === 'fair' ? '' : ' ' + reg);
-    const body = $('notice-body');
-    body.replaceChildren();
-    let title = 'What if he keeps walking?';
-    const paragraphs = [];
-    if (state.p === 0) {
-      paragraphs.push('He steps right every time. You can put him one step from the edge and he’ll still get away.');
-    } else if (state.p === 1) {
-      paragraphs.push('Every step takes him closer. Count how many steps he starts from the edge and you know exactly when he’ll fall.');
-    } else if (reg === 'toward') {
-      paragraphs.push('He’s more likely to step towards the cliff. Moving him farther back buys him time, but wherever you start him, his chance of eventually falling is 100%.');
-    } else if (reg === 'away') {
-      paragraphs.push('He’s more likely to step away. Each extra step you put between him and the edge multiplies his chance of eventually falling by ' + formatP(state.p) + ' ÷ ' + formatP(1 - state.p) + '.');
-    } else {
-      title = 'Hang on, even with a fair coin?';
-      paragraphs.push('Yes. From any finite distance he eventually falls with probability 100%. But ask how long that takes on average and the answer is infinite. Try the 40-step limit and see how many walks are still going when you stop.');
+  function drawOddsExamples() {
+    function plot(id, points, ticks, xLabel, yLabel, markers = false) {
+      const host = $(id);
+      drawLineChart(host, {
+        width: Math.max(240, host.clientWidth), height: 230,
+        points, markers, xMin: points[0].x, xMax: points[points.length - 1].x,
+        xTicks: ticks, xLabel, yLabel
+      });
     }
-    $('notice-title').textContent = title;
-    paragraphs.forEach((text) => {
-      const p = document.createElement('p');
-      p.textContent = text;
-      body.append(p);
+    const bias = Array.from({ length: 101 }, (_, i) => {
+      const right = i / 100;
+      return { x: right, y: math.eventualFall(1 - right, 1) };
     });
-  }
-
-  function renderRightNow() {
-    const distance = state.x === 1 ? 'one step' : state.x + ' steps';
-    const eventual = formatProb(state.exact.eventual);
-    let summary = 'With your settings he starts ' + distance + ' away and steps right with probability ' + rightLabel(1 - state.p) + '.';
-    if (!state.forever) {
-      summary += ' His chance of falling by step ' + state.n + ' is ' + formatProb(state.exact.fp.total) + '.';
-    }
-    $('right-now').textContent = summary + ' With unlimited steps his chance of falling is ' + eventual + '.';
-  }
-
-  function announce() {
-    const text = 'Chance of stepping right, ' + rightLabel(1 - state.p)
-      + '. He starts ' + state.x + ' steps away. '
-      + (state.forever ? 'The walk is not stopped. ' : 'He gets ' + state.n + ' steps. ')
-      + 'Exact chance he has fallen: ' + formatProb(exactFallDisplay())
-      + '. This batch: ' + formatProb(state.sim.fallRate)
-      + '. Average wait: ' + formatSteps(exactMeanDisplay())
-      + '. Still walking, exact: ' + formatProb(exactStillDisplay()) + '.';
-    $('live-summary').textContent = text;
-  }
-
-  function renderCharts() {
-    const forever = state.forever;
-    $('legend-exact').textContent = forever ? 'Exact, if the walk never stops' : 'Exact, by step ' + state.n;
-    $('legend-sim').textContent = forever ? 'This batch, by step ' + formatInt(HORIZON) : 'This batch, by step ' + state.n;
-    $('legend-horizon').hidden = !forever;
-    $('legend-horizon-swatch').hidden = !forever;
-    if (forever) $('legend-horizon').textContent = 'Exact, by step ' + formatInt(HORIZON);
-
-    const when = forever ? 'eventually' : 'by step ' + state.n;
-    const yLabel = 'Chance of falling ' + when;
-    $('chart-p-title').textContent = 'What if he’s more likely to step right?';
-    $('chart-x-title').textContent = 'What if he starts farther away?';
-
-    drawLineChart($('chart-p'), {
-      curves: state.curves.p,
-      xMin: 0,
-      xMax: 1,
-      current: 1 - state.p,
-      sim: state.sim.fallRate,
-      xTicks: [
-        { x: 0, label: '0%' },
-        { x: 0.5, label: '50%' },
-        { x: 1, label: '100%' }
-      ],
-      xLabel: 'Chance of stepping right', yLabel, percentAxis: true,
-      width: Math.max(240, $('chart-p').clientWidth), height: 230
-    });
-    const xCurve = state.curves.x;
-    const xTicks = Array.from({ length: 5 }, (_, i) => {
-      const x = Math.max(1, Math.round(xCurve.maxX * i / 4));
-      return { x, label: String(x) };
-    });
-    drawLineChart($('chart-x'), {
-      curves: xCurve,
-      xMin: 1,
-      xMax: xCurve.maxX,
-      current: state.x,
-      sim: state.sim.fallRate,
-      xTicks,
-      xLabel: 'Starting distance (steps)', yLabel, percentAxis: true,
-      width: Math.max(240, $('chart-x').clientWidth), height: 230
-    });
-
-    const pExact = forever ? math.eventualFall(state.p, state.x) : math.firstPassage(state.p, state.x, state.n).total;
-    $('chart-p-note').textContent = lineNote('p', pExact);
-    const xExact = forever ? math.eventualFall(state.p, state.x) : math.firstPassage(state.p, state.x, state.n).total;
-    $('chart-x-note').textContent = lineNote('x', xExact);
-
-    renderFallChart();
-    renderPositionChart();
-  }
-
-  function lineNote(which, exact) {
-    const here = which === 'p' ? 'With a ' + rightLabel(1 - state.p) + ' chance of stepping right' : 'Starting ' + distanceLabel(state.x) + ' away';
-    if (!state.forever) {
-      return here + ', the chance is ' + formatProb(exact) + '. The orange dot shows the fraction who fell in this batch.';
-    }
-    const byStop = state.exact.fp.total;
-    return 'The solid line allows unlimited steps. The dashed line stops at ' + formatInt(HORIZON) + ', the same as the simulated walks. ' + here + ', the chance of falling by then is ' + formatProb(byStop) + '.';
-  }
-
-  function renderFallChart() {
-    const plot = $('chart-time-plot');
-    const story = $('forever-story');
-    const toggle = $('fall-toggle');
-    if (state.forever) {
-      plot.hidden = true;
-      toggle.hidden = true;
-      story.hidden = false;
-      $('chart-time-note').hidden = true;
-      plot.replaceChildren();
-      fillForeverStory(story);
-      $('chart-time-title').textContent = 'If the walk never stops';
-      return;
-    }
-    plot.hidden = false;
-    toggle.hidden = false;
-    story.hidden = true;
-    $('chart-time-note').hidden = false;
-    story.replaceChildren();
-    $('chart-time-title').textContent = 'When does he fall?';
-    const fp = state.exact.fp;
-    const bins = timeBins(fp.points, 28);
-    const eventual = state.exact.eventual;
-    const later = Math.max(0, eventual - fp.total);
-    const never = Math.max(0, 1 - eventual);
-    const conditional = state.fallView === 'conditional';
-    const bars = bins.map((bin) => ({
-      label: bin.label,
-      exact: conditional ? (fp.total > 0 ? bin.prob / fp.total : 0) : bin.prob,
-      sim: simBin(bin.lo, bin.hi, conditional),
-      tone: 'time'
-    }));
-    if (!conditional) {
-      if (later > 0.0008) bars.push({ label: 'later', exact: later, sim: null, tone: 'later' });
-      if (never > 0.0008 || math.regime(state.p) === 'away') {
-        bars.push({ label: 'never', exact: never, sim: null, tone: 'never' });
-      }
-    }
-    if (conditional && fp.total <= 0) {
-      plot.replaceChildren();
-      $('chart-time-note').textContent = 'With these settings nobody can fall by step ' + state.n + '.';
-      return;
-    }
-    drawBars(plot, bars);
-    $('chart-time-note').textContent = conditional ? conditionalNote(fp) : massNote(fp, later, never);
-  }
-
-  function conditionalNote(fp) {
-    let text = 'Among the walks that fall by step ' + state.n + ', how many fall at each time? The blue bars add up to 100%.';
-    if (state.sim.fell) text += ' The dots show the timing of the ' + state.sim.fell + ' simulated falls.';
-    else text += ' Nobody fell in this batch, so there are no orange dots.';
-    return text;
-  }
-
-  function massNote(fp, later, never) {
-    let text = 'Pick a step or range along the bottom. The height of its blue bar is the chance he first falls there. Together the timing bars add up to ' + formatProb(fp.total) + ', the chance of falling by step ' + state.n + '.';
-    if (later > 0.0008) text += ' “Later” counts walks that reach the cliff after step ' + state.n + '.';
-    if (math.regime(state.p) === 'away') text += ' “Never” counts the walks that escape for good. Their share is ' + formatProb(never) + '.';
-    return text;
-  }
-
-  function fillForeverStory(host) {
-    host.replaceChildren();
-    const eventual = state.exact.eventual;
-    const byStop = state.exact.fp.total;
-    const later = Math.max(0, eventual - byStop);
-    const never = Math.max(0, 1 - eventual);
-    const reg = math.regime(state.p);
-
-    const lead = document.createElement('p');
-    lead.className = 'forever-lead';
-    lead.textContent = 'His chance of eventually falling is ' + formatProb(eventual) + '.';
-    host.append(lead);
-
-    const bar = document.createElement('div');
-    bar.className = 'composition';
-    bar.setAttribute('aria-hidden', 'true');
-    [['by', byStop], ['later', later], ['never', never]].forEach((part) => {
-      if (part[1] <= 0.0005) return;
-      const span = document.createElement('span');
-      span.className = part[0];
-      span.style.flexGrow = String(Math.max(part[1], 0.004));
-      bar.append(span);
-    });
-    host.append(bar);
-
-    const list = document.createElement('ul');
-    list.className = 'mass-list';
-    addMass(list, 'Fallen by step ' + formatInt(HORIZON), formatProb(byStop) + ' exact. This batch: ' + formatProb(state.sim.fallRate) + '.');
-    addMass(list, 'Falls after that step', formatProb(later) + ' exact.');
-    addMass(list, 'Never falls', formatProb(never) + '.');
-    host.append(list);
-
-    const note = document.createElement('p');
-    if (reg === 'fair') {
-      note.textContent = 'The average time to fall is infinite. Even a simulation that ran for a million steps would cut off some of the longest walks.';
-    } else if (reg === 'toward') {
-      note.textContent = 'On average it takes him ' + formatSteps(state.exact.mean.value) + ' steps to fall.';
-    } else {
-      note.textContent = 'If he’s still walking when the simulation ends, we can’t tell from that walk alone whether he’ll ever come back.';
-    }
-    host.append(note);
-    $('chart-time-note').textContent = '';
-  }
-
-  function addMass(list, name, detail) {
-    const li = document.createElement('li');
-    const strong = document.createElement('strong');
-    strong.textContent = name + '. ';
-    li.append(strong, document.createTextNode(detail));
-    list.append(li);
-  }
-
-  function renderPositionChart() {
-    const steps = state.steps;
-    $('chart-pos-title').textContent = 'Where he is after ' + formatInt(steps) + ' steps';
-    const bars = positionBars(state.exact.dist, state.sim.finals);
-    drawBars($('chart-pos'), bars);
-    const spike = state.exact.dist.fallen;
-    let note = 'Everyone who has fallen stays in the bar at 0. The other bars show how far the remaining walkers are from the edge. The calculated share at 0 is ' + formatProb(spike) + '.';
-    if (state.forever) note += ' This chart shows positions at step ' + formatInt(HORIZON) + '.';
-    $('chart-pos-note').textContent = note;
-  }
-
-  function timeBins(points, maxBins) {
-    if (!points.length) return [];
-    if (points.length <= maxBins) {
-      return points.map((pt) => ({ lo: pt.t, hi: pt.t, prob: pt.prob, label: String(pt.t) }));
-    }
-    const size = Math.ceil(points.length / maxBins);
-    const bins = [];
-    for (let i = 0; i < points.length; i += size) {
-      const slice = points.slice(i, i + size);
-      let prob = 0;
-      for (let j = 0; j < slice.length; j++) prob += slice[j].prob;
-      const lo = slice[0].t;
-      const hi = slice[slice.length - 1].t;
-      bins.push({ lo, hi, prob, label: lo === hi ? String(lo) : lo + '–' + hi });
-    }
-    return bins;
-  }
-
-  function simBin(lo, hi, conditional) {
-    const times = state.sim.fallTimes;
-    let hits = 0;
-    for (let i = 0; i < times.length; i++) {
-      const t = times[i];
-      if (t != null && t >= lo && t <= hi) hits += 1;
-    }
-    const denom = conditional ? state.sim.fell : times.length;
-    return denom ? hits / denom : 0;
-  }
-
-  function positionBars(dist, finals) {
-    let maxY = 1;
-    for (let i = 0; i < dist.at.length; i++) if (dist.at[i].y > maxY) maxY = dist.at[i].y;
-    const count = finals.length || 1;
-    const bars = [];
-    function push(lo, hi, label, exact, tone) {
-      let hits = 0;
-      for (let i = 0; i < finals.length; i++) {
-        const pos = finals[i];
-        if (pos >= lo && pos <= hi) hits += 1;
-      }
-      bars.push({ label, exact, sim: hits / count, tone });
-    }
-    push(0, 0, '0', dist.fallen, 'cliff');
-    if (maxY <= 26) {
-      const lookup = new Map();
-      for (let i = 0; i < dist.at.length; i++) lookup.set(dist.at[i].y, dist.at[i].prob);
-      for (let y = 1; y <= maxY; y++) push(y, y, String(y), lookup.get(y) || 0, 'time');
-    } else {
-      const width = Math.ceil(maxY / 22);
-      for (let lo = 1; lo <= maxY; lo += width) {
-        const hi = Math.min(maxY, lo + width - 1);
-        let exact = 0;
-        for (let i = 0; i < dist.at.length; i++) {
-          const row = dist.at[i];
-          if (row.y >= lo && row.y <= hi) exact += row.prob;
-        }
-        push(lo, hi, lo === hi ? String(lo) : lo + '–' + hi, exact, 'time');
-      }
-    }
-    return bars;
+    const distance = Array.from({ length: 6 }, (_, i) => ({ x: i + 1, y: math.eventualFall(1 / 3, i + 1) }));
+    const time = Array.from({ length: 16 }, (_, n) => ({ x: n, y: math.firstPassage(1 / 3, 1, n).total }));
+    const ticks = values => values.map(x => ({ x, label: String(x) }));
+    plot('odds-bias', bias, [0, 0.5, 1].map(x => ({ x, label: (100 * x) + '%' })),
+      'Chance of stepping right', 'Chance of ever falling');
+    plot('odds-distance', distance, ticks([1, 2, 3, 4, 5, 6]), 'Starting distance (steps)', 'Chance of ever falling', true);
+    plot('odds-time', time, ticks([0, 3, 6, 9, 12, 15]), 'Steps allowed', 'Chance of falling by then', true);
   }
 
   function svgEl(name, attrs) {
@@ -595,33 +224,28 @@
     if (spec.yLabel) {
       svg.append(svgText(m.l, 16, spec.yLabel, { fill: INK, 'font-size': 14 }));
     }
-    const yTicks = spec.percentAxis ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.5, 1];
+    const yTicks = [0, 0.25, 0.5, 0.75, 1];
     yTicks.forEach((tick) => {
       svg.append(svgEl('line', {
         x1: m.l, x2: w - m.r, y1: Y(tick), y2: Y(tick),
         stroke: tick === 0 ? INK : LINE, 'stroke-width': 1
       }));
-      svg.append(svgText(m.l - 8, Y(tick) + 4, spec.percentAxis ? (100 * tick) + '%' : formatProb(tick), {
+      svg.append(svgText(m.l - 8, Y(tick) + 4, (100 * tick) + '%', {
         'text-anchor': 'end', fill: INK, 'font-size': '12'
       }));
     });
 
-    svg.append(svgEl('line', {
-      x1: X(spec.current), x2: X(spec.current), y1: m.t, y2: m.t + plotH,
-      stroke: '#c5cbbd', 'stroke-width': 1, 'stroke-dasharray': '2 3'
-    }));
-
-    function poly(points, dash) {
-      if (!points.length) return;
-      const d = points.map((pt, i) => (i ? 'L' : 'M') + X(pt.x).toFixed(2) + ',' + Y(pt.y).toFixed(2)).join('');
-      svg.append(svgEl('path', {
-        d, fill: 'none', stroke: BLUE, 'stroke-width': dash ? 1.6 : 2.25,
-        'stroke-dasharray': dash ? '5 4' : 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+    if (spec.current != null) {
+      svg.append(svgEl('line', {
+        x1: X(spec.current), x2: X(spec.current), y1: m.t, y2: m.t + plotH,
+        stroke: LINE, 'stroke-width': 1, 'stroke-dasharray': '2 3'
       }));
     }
-    poly(spec.curves.points, false);
-    if (spec.curves.horizonPoints) poly(spec.curves.horizonPoints, true);
-
+    const d = spec.points.map((pt, i) => (i ? 'L' : 'M') + X(pt.x).toFixed(2) + ',' + Y(pt.y).toFixed(2)).join('');
+    svg.append(svgEl('path', { d, fill: 'none', stroke: BLUE, 'stroke-width': 2.25, 'stroke-linejoin': 'round' }));
+    if (spec.markers) {
+      for (const pt of spec.points) svg.append(svgEl('circle', { cx: X(pt.x), cy: Y(pt.y), r: 3, fill: BLUE }));
+    }
     if (spec.selectedY != null) {
       svg.append(svgEl('circle', { cx: X(spec.current), cy: Y(spec.selectedY), r: 5, fill: BLUE }));
     }
@@ -642,61 +266,6 @@
       'text-anchor': 'middle',
       fill: INK, 'font-size': '14'
     }));
-    host.append(svg);
-  }
-
-  function drawBars(host, bars) {
-    host.replaceChildren();
-    if (!bars.length) return;
-    const w = 640;
-    const h = 250;
-    const m = { l: 46, r: 10, t: 14, b: 42 };
-    const svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, 'aria-hidden': 'true' });
-    let yMax = 0.02;
-    bars.forEach((bar) => {
-      yMax = Math.max(yMax, bar.exact || 0, bar.sim || 0);
-    });
-    yMax = Math.min(1, yMax * 1.12);
-    const plotW = w - m.l - m.r;
-    const plotH = h - m.t - m.b;
-    const Y = (y) => m.t + (1 - y / yMax) * plotH;
-    const gap = bars.length > 18 ? 2 : 3;
-    const barW = Math.max(1, (plotW - gap * (bars.length - 1)) / bars.length);
-
-    svg.append(svgEl('line', {
-      x1: m.l, x2: w - m.r, y1: Y(0), y2: Y(0), stroke: LINE, 'stroke-width': 1
-    }));
-    svg.append(svgText(m.l - 8, Y(yMax) + 4, formatProb(yMax), {
-      'text-anchor': 'end', fill: INK, 'font-size': '12', 'font-family': 'Georgia, serif'
-    }));
-    svg.append(svgText(m.l - 8, Y(0) + 4, '0', {
-      'text-anchor': 'end', fill: INK, 'font-size': '12', 'font-family': 'Georgia, serif'
-    }));
-
-    const every = bars.length <= 14 ? 1 : bars.length <= 24 ? 2 : Math.ceil(bars.length / 10);
-    bars.forEach((bar, i) => {
-      const x = m.l + i * (barW + gap);
-      const fill = bar.tone === 'cliff' ? ORANGE : bar.tone === 'never' ? '#e4c7b4' : bar.tone === 'later' ? '#c5d0f4' : '#c9d4f6';
-      const stroke = bar.tone === 'cliff' || bar.tone === 'never' ? ORANGE : bar.tone === 'later' ? '#8aa0e0' : BLUE;
-      const top = Y(bar.exact || 0);
-      const base = Y(0);
-      svg.append(svgEl('rect', {
-        x: x.toFixed(2), y: top.toFixed(2), width: barW.toFixed(2), height: Math.max(0, base - top).toFixed(2),
-        fill, stroke, 'stroke-width': 1
-      }));
-      if (bar.sim != null) {
-        svg.append(svgEl('circle', {
-          cx: (x + barW / 2).toFixed(2), cy: Y(bar.sim).toFixed(2), r: Math.min(3.2, barW / 2),
-          fill: ORANGE
-        }));
-      }
-      const special = bar.tone === 'cliff' || bar.tone === 'later' || bar.tone === 'never';
-      if (special || i % every === 0) {
-        svg.append(svgText(x + barW / 2, h - 18, bar.label, {
-          'text-anchor': 'middle', fill: INK, 'font-size': '11', 'font-family': 'Georgia, serif'
-        }));
-      }
-    });
     host.append(svg);
   }
 
@@ -919,13 +488,6 @@
     syncControls();
   }
 
-  function scrollToReadouts() {
-    const node = $('readouts');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    node.focus({ preventScroll: true });
-    node.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  }
-
   function bind() {
     $('sim-right').addEventListener('input', () => {
       state.p = 1 - Number($('sim-right').value) / 300;
@@ -979,22 +541,6 @@
     $('btn-step').addEventListener('click', stepOnce);
     $('btn-reset').addEventListener('click', resetTime);
     $('btn-resample').addEventListener('click', () => schedule(true));
-    $('fall-mass').addEventListener('click', () => { state.fallView = 'mass'; renderFallChart(); syncControls(); });
-    $('fall-conditional').addEventListener('click', () => { state.fallView = 'conditional'; renderFallChart(); syncControls(); });
-
-    document.querySelectorAll('[data-try]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const name = button.getAttribute('data-try');
-        state.forever = true;
-        if (name === 'fair') state.p = 0.5;
-        if (name === 'third-1') { state.p = 1 / 3; state.x = 1; }
-        if (name === 'third-2') { state.p = 1 / 3; state.x = 2; }
-        if (name === 'certain') state.p = 1;
-        if (name === 'escape') state.p = 0;
-        schedule(true);
-        scrollToReadouts();
-      });
-    });
 
     let lastWidth = 0;
     if (window.ResizeObserver) {
@@ -1002,9 +548,9 @@
         const width = entries[0].contentRect.width;
         if (Math.abs(width - lastWidth) < 2) return;
         lastWidth = width;
-        if (state.sim) renderCharts();
+        drawOddsExamples();
       });
-      observer.observe($('chart-p'));
+      observer.observe($('odds-bias'));
     }
   }
 
@@ -1085,10 +631,10 @@
       sample.textContent = matchingBatch ? 'The orange dot is your batch from position 4. In those 100 walks, ' + batch.fell + ' fell.' : '';
       drawLineChart($('distance-chart'), {
         width: Math.max(240, $('distance-chart').clientWidth), height: 230,
-        curves: { points }, xMin: 1, xMax: 8, current: x, selectedY: exact,
+        points, xMin: 1, xMax: 8, current: x, selectedY: exact,
         sim: matchingBatch ? batch.fallRate : null, simX: start,
         xTicks: distances.map(value => ({ x: value, label: String(value) })),
-        xLabel: 'Starting distance (steps)', yLabel: 'Chance of falling by step 40', percentAxis: true
+        xLabel: 'Starting distance (steps)', yLabel: 'Chance of falling by step 40'
       });
       $('distance-value').textContent = x + (x === 1 ? ' step' : ' steps');
       $('distance-result').textContent = 'From ' + x + (x === 1 ? ' step' : ' steps') + ' away, with a ' + rightLabel(q) + ' chance of stepping right, his chance of falling by step 40 is ' + formatProb(exact) + '.';
@@ -1148,5 +694,6 @@
 
   bind();
   bindGuide();
+  drawOddsExamples();
   compute();
 })();
