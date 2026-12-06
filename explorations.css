@@ -132,3 +132,19 @@
 .odds-key{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:.3rem .9rem;margin:.5rem 0;font-size:.86rem}
 .odds-key strong{flex-basis:100%;font-weight:500}
 .odds-key span{display:inline-flex;align-items:center;gap:.3rem}
+
+.math-block > section {border-top:1px solid var(--line); margin-top:1.5rem}
+.math-block h3 {font-size:clamp(1.55rem, 2.6vw, 2rem)}
+.math-block h4 {font:500 1.18rem/1.4 var(--sans); margin:1.45rem 0 .5rem}
+.math-block a, .math-aside summary {color:var(--blue); text-decoration:underline; text-underline-offset:.17em}
+.math-aside {margin:.8rem 0 1.3rem}
+.math-aside summary {cursor:pointer; padding:.35rem 0; font-size:1rem}
+.math-aside[open] summary {margin-bottom:.5rem}
+.math-block .guide-figure > figcaption {margin-bottom:.75rem; font-size:1rem}
+.path-gallery select {margin-inline-start:.45rem}
+.path-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 11rem),1fr)); gap:.65rem; margin:.5rem 0}
+.path-grid figure {margin:0; background:var(--paper); padding:.55rem; max-width:18rem; width:100%}
+.path-grid svg {display:block; width:100%; height:auto}
+.path-grid figcaption {font:500 .88rem var(--mono); text-align:center}
+.series-controls {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.8rem 2rem}
+.math-block .guide-figure p {margin:.6rem 0 0; font-variant-numeric:tabular-nums}

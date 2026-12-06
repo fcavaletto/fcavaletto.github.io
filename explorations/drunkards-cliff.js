@@ -731,6 +731,107 @@
     showLimit();
   }
 
+  function bindFallPaths() {
+    const select = $('fall-step');
+    const grid = $('fall-paths');
+
+    function drawWalk(moves) {
+      const width = 220, bottom = 94;
+      const x = t => 21 + t * 25;
+      const y = distance => bottom - distance * 19;
+      const chart = svgEl('svg', { viewBox: '0 0 220 121', 'aria-hidden': 'true' });
+      for (let distance = 0; distance <= 4; distance++) {
+        chart.append(svgEl('line', { x1: x(0), x2: width - 12, y1: y(distance), y2: y(distance),
+          stroke: distance ? LINE : ORANGE, 'stroke-dasharray': distance ? '2 3' : 'none' }));
+        chart.append(svgText(13, y(distance) + 4, distance, { 'text-anchor': 'end', fill: INK, 'font-size': 12 }));
+      }
+      let distance = 1;
+      const points = [[x(0), y(distance)]];
+      for (const move of moves) {
+        distance += move === 'R' ? 1 : -1;
+        points.push([x(points.length), y(distance)]);
+      }
+      chart.append(svgEl('polyline', { points: points.map(pair => pair.join(',')).join(' '),
+        fill: 'none', stroke: BLUE, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
+      points.forEach(([cx, cy], t) => {
+        chart.append(svgEl('circle', { cx, cy, r: 3.2, fill: t === moves.length ? ORANGE : BLUE }));
+        chart.append(svgText(cx, bottom + 17, t, { 'text-anchor': 'middle', fill: INK, 'font-size': 12 }));
+      });
+      const fig = document.createElement('figure');
+      const caption = document.createElement('figcaption');
+      caption.textContent = moves.split('').join(' ');
+      fig.append(chart, caption);
+      return fig;
+    }
+
+    function render() {
+      const step = Number(select.value);
+      grid.replaceChildren();
+      function visit(distance, moves) {
+        const remaining = step - moves.length;
+        if (distance === 0) {
+          if (remaining === 0) grid.append(drawWalk(moves));
+          return;
+        }
+        if (distance > remaining) return;
+        visit(distance + 1, moves + 'R');
+        visit(distance - 1, moves + 'L');
+      }
+      visit(1, '');
+      const count = grid.childElementCount;
+      $('path-count').textContent = count + (count === 1 ? ' walk reaches' : ' walks reach') +
+        ' the edge for the first time on step ' + step + '.';
+    }
+
+    $('path-gallery').hidden = false;
+    select.addEventListener('change', render);
+    render();
+  }
+
+  function bindCatalanSeries() {
+    const right = $('series-right');
+    const limit = $('series-limit');
+    const host = $('series-plot');
+    const maxStep = Number(limit.max);
+    function render() {
+      const pRight = Number(right.value) / Number(right.max);
+      const horizon = Number(limit.value);
+      const label = rightLabel(pRight, true);
+      $('series-right-value').textContent = label;
+      right.setAttribute('aria-valuetext', label);
+      $('series-limit-value').textContent = horizon;
+      const eventual = math.eventualFall(1 - pRight, 1);
+      const falls = math.firstPassage(1 - pRight, 1, maxStep).points;
+      const curve = [{ x: 0, y: 0 }];
+      let total = 0, byHorizon = 0;
+      for (const { t, prob } of falls) {
+        curve.push({ x: t, y: total });
+        total += prob;
+        curve.push({ x: t, y: total });
+        if (t <= horizon) byHorizon = total;
+      }
+      curve.push({ x: maxStep, y: total });
+      drawLineChart(host, {
+        width: host.clientWidth, height: 230, current: horizon, selectedY: byHorizon,
+        series: [
+          { color: ORANGE, dash: '6 4', points: [{ x: 0, y: eventual }, { x: maxStep, y: eventual }] },
+          { color: BLUE, points: curve }
+        ],
+        xMin: 0, xMax: maxStep, xTicks: [0, 25, 50, 75, 100].map(x => ({ x, label: String(x) })),
+        xLabel: 'Steps taken', yLabel: 'Chance of falling'
+      });
+      $('series-result').textContent = 'By step ' + horizon + ' (blue dot), ' + formatProb(byHorizon) +
+        '. With no step limit (dashed line), ' + formatProb(eventual) + '.';
+    }
+    $('series-figure').hidden = false;
+    right.addEventListener('input', render);
+    limit.addEventListener('input', render);
+    if (window.ResizeObserver) new ResizeObserver(render).observe(host);
+    render();
+  }
+
+  bindFallPaths();
+  bindCatalanSeries();
   bind();
   bindGuide();
   drawOddsKey($('distance-key'));

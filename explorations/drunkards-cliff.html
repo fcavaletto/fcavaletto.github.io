@@ -253,48 +253,83 @@
 
 <section class="math-block" aria-labelledby="math-title">
   <h2 id="math-title">Where do those numbers come from?</h2>
+  <p>Let’s put him back on 1, one step from the edge, with a 2/3 chance of stepping right. How does that turn into a 1/2 chance of eventually falling? We can <a href="#count-the-walks">draw the walks that take him over</a>, or we can <a href="#follow-the-first-step">follow his first step</a> and see where that gets us.</p>
 
-  <h3>Which step could he fall on?</h3>
-  <p>Let’s set up the scenario with the man at position 1, that is one step away from falling, with a 2/3 chance of stepping right. Before worrying about what happens if he walks forever, I’d like to see how he gets on in his first few steps.</p>
-  <p>If he goes left straight away, that’s it. If he goes right, he’s on 2, so even if he turns round immediately he still needs two lefts to fall. That little walk goes <strong>1 → 2 → 1 → 0</strong>. The chance of those three moves in that order is (2/3) × (1/3) × (1/3) = 2/27.</p>
-  <p>So by step 3 we’ve already accounted for 1/3 + 2/27 = 11/27 of all walks. Could he fall on step 4? He started one place from the edge, so any walk that takes him over has to contain one more left than right. One left will do it, or one right and two lefts, or two rights and three lefts. The total is always odd.</p>
-  <table class="odds-formula"><caption>His first five steps. R means right and L means left.</caption>
-    <thead><tr><th scope="col">Step</th><th scope="col">Walks that first reach 0 here</th><th scope="col">Chance he’s fallen by now</th></tr></thead>
-    <tbody>
-      <tr><td>1</td><td>L</td><td>1/3 ≈ 33.3%</td></tr>
-      <tr><td>3</td><td>RLL</td><td>11/27 ≈ 40.7%</td></tr>
-      <tr><td>5</td><td>RLRLL or RRLLL</td><td>107/243 ≈ 44.0%</td></tr>
-    </tbody>
-  </table>
-  <p>Both five-step walks have two rights and three lefts, so each adds (2/3)² × (1/3)³ = 4/243. We could keep making this list, though I wouldn’t fancy doing it up to step 40. And we wanted to know what happens if we never stop counting.</p>
+  <section aria-labelledby="count-the-walks">
+    <h3 id="count-the-walks">Counting the walks that take him over</h3>
+    <p>Say he falls on his third step. What did he do? His first step had to be right, because a left would have finished the walk right there. That puts him on 2 with two steps to go, so the rest has to be left, left. There’s only one way to do it, and its chance is (2/3) × (1/3) × (1/3) = 2/27.</p>
+    <p>Now give him five steps. He can go right twice and then come all the way back. Or he can go right, come back to where he started, go right again and then fall. Same two rights, same three lefts. Each walk has a chance of (2/3)² × (1/3)³ = 4/243, so his chance of falling <em>on</em> step five is twice that, 8/243. If we ask whether he’s fallen <em>by</em> step five, we get to count the earlier falls too. That gives 1/3 + 2/27 + 8/243 = 107/243, about 44%.</p>
+    <figure class="guide-figure path-gallery" id="path-gallery" hidden>
+      <figcaption>Read each walk from left to right, one step at a time. The numbers up the side tell you how far he is from the edge. A step away takes the line up, a step towards the edge brings it down, and the walk ends when the line reaches zero.</figcaption>
+      <label for="fall-step">Show walks that first fall on step</label>
+      <select id="fall-step"><option>1</option><option>3</option><option selected>5</option><option>7</option></select>
+      <div id="fall-paths" class="path-grid"></div>
+      <p id="path-count" aria-live="polite"></p>
+    </figure>
 
-  <h3>Back to his first step</h3>
-  <p>Let <var>h</var> be the chance he ever falls from position 1. If he goes left, he falls. If he goes right, he’s on 2. Now here’s the part worth thinking about. What’s the chance he ever gets from 2 back to 1? It’s <var>h</var> again. He needs to reach a spot one place to his left, and the odds on each step are exactly the same as when we started him on 1. He can take as many detours as he likes.</p>
-  <p>Once he gets to 1, the walk starts afresh. From 2 he therefore needs two successive crossings, each with chance <var>h</var>, so his chance of making both is <var>h</var>². Starting on 1, we can add up the two possibilities for his first move.</p>
-  <p class="derivation-line"><var>h</var> = 1/3 + (2/3) × <var>h</var>²</p>
-  <p>The 1/3 counts everyone who goes straight off. The second term counts everyone who takes that first step right and still finds their way back. Multiply through by 3 and rearrange, and you get 2<var>h</var>² − 3<var>h</var> + 1 = 0. That factors as (2<var>h</var> − 1)(<var>h</var> − 1) = 0. So <var>h</var> could be 1/2 or 1. Annoyingly, both make sense as probabilities.</p>
+    <h4>Where the Catalan numbers come in</h4>
+    <p>Try writing down every five-step walk with two rights and three lefts. We know the last step is left, so there are just four spaces to fill. Pick two of those four for the rights and you get six arrangements. But take R L L R L. By the third step he’s already gone over. Who’s taking those last two steps? Of the six arrangements only R R L L L and R L R L L actually work.</p>
+    <p>It helps to cover up the last L. What’s left has to take him from position 1 back to position 1 without ever going below it. For two rights and two lefts there are two ways to do that. For three of each there are five, then fourteen for four of each. Those counts, starting with the empty walk, go <strong>1, 1, 2, 5, 14, 42, …</strong>. They’re called the Catalan numbers.</p>
+    <p>Suppose he’s taken <var>n</var> steps right. To fall from 1 he needs <var>n</var> + 1 steps left, so he falls on step 2<var>n</var> + 1. That’s why the pictures skip the even steps. There are “2<var>n</var> choose <var>n</var>” ways to place the rights before the final L. The number that keep him on his feet is</p>
+    <p class="derivation-line"><var>C</var><sub>n</sub> = (2<var>n</var> choose <var>n</var>) / (<var>n</var> + 1).</p>
+    <details class="math-aside">
+      <summary>Why divide by <var>n</var> + 1?</summary>
+      <p>Think of the first 2<var>n</var> steps as a route drawn on paper. Even if it goes over the cliff, keep drawing it until it gets back to 1. We want to cross out every route that touched 0 along the way.</p>
+      <p>Here’s a way to count those. Find the first time the route touches 0 and swap every L and R up to that point. That bit had one extra left. Now it has one extra right, so the whole route has <var>n</var> + 1 rights and <var>n</var> − 1 lefts and ends on 3. For example, R L L R becomes L R R R. You can undo the swap by flipping everything up to the first visit to 2. That pairs each route we want to cross out with exactly one route ending on 3.</p>
+      <p>So for <var>n</var> ≥ 1 we cross out (2<var>n</var> choose <var>n</var> + 1) routes. That’s <var>n</var>/(<var>n</var> + 1) of the original count. To see the ratio, start with a choice of <var>n</var> rights. There are <var>n</var> spaces where you could put one more. Each finished choice gets counted <var>n</var> + 1 times this way, once for each right you could have added last. The fraction left is 1/(<var>n</var> + 1). With two rights, for instance, we cross out four of the six and keep two.</p>
+    </details>
 
-  <h3>Why take the half?</h3>
-  <p>For a moment, give him a 2/3 chance of going <em>left</em>. The same argument gives a new chance of falling, <var>k</var> = 2/3 + (1/3)<var>k</var>². This time the two answers are 1 and 2, because the equation factors as (<var>k</var> − 1)(<var>k</var> − 2) = 0. We can rule out a 200% chance, so with these reversed odds he eventually falls with probability 1.</p>
-  <p>Remember that walk where he went right, left, left? The first two moves have probability (2/3) × (1/3) whichever way round we set the odds. It’s the extra left that matters. Under our original odds that left is half as likely, so the whole walk is half as likely.</p>
-  <p>Take any longer walk that ends in a fall and you can pair off its rights and lefts in just the same way. There’s always one unpaired step, and it’s always a left. So <em>every</em> route to the cliff is half as likely under our original odds. Since a walk ends when he falls, there’s no risk of counting the same walk twice. The routes added up to 1 with the odds reversed, which means they add up to <strong>1/2</strong> with the odds we started with.</p>
+    <h4>Adding up the chances</h4>
+    <p>Let <var>p</var> be his chance of stepping right. One particular walk with <var>n</var> rights and <var>n</var> + 1 lefts has probability <var>p</var><sup>n</sup>(1 − <var>p</var>)<sup>n+1</sup>. Every other walk that first falls on that same step has the same mix of rights and lefts, so we can just multiply by how many there are.</p>
+    <p class="derivation-line">Chance of first falling on step 2<var>n</var> + 1 = <var>C</var><sub>n</sub> × <var>p</var><sup>n</sup>(1 − <var>p</var>)<sup>n+1</sup></p>
+    <p>There’s a bit of a geometric series hiding in there. Each extra right comes with an extra left, so the probability of any one route picks up a factor of <var>p</var>(1 − <var>p</var>). Call that factor <var>q</var>. If we keep adding the chances of falling on step 1, step 3, step 5 and so on, here’s what we get.</p>
+    <p class="derivation-line">(1 − <var>p</var>) × (1 + <var>q</var> + 2<var>q</var>² + 5<var>q</var>³ + 14<var>q</var>⁴ + …)</p>
+    <p>Stop after 2<var>q</var>² and you’ve counted every fall up to step five. Include 5<var>q</var>³ and you’ve counted the five new routes that can take him over on step seven. Step six adds nothing.</p>
+    <figure class="guide-figure series-figure" id="series-figure" hidden>
+      <figcaption>How much of the eventual chance have we accounted for?</figcaption>
+      <div class="series-controls">
+        <div class="control"><div class="control-line"><label for="series-right">Chance of stepping right</label><span id="series-right-value">2/3</span></div><input id="series-right" type="range" min="0" max="300" value="200"></div>
+        <div class="control"><div class="control-line"><label for="series-limit">Count falls up to step</label><span id="series-limit-value">5</span></div><input id="series-limit" type="range" min="0" max="100" value="5"></div>
+      </div>
+      <div id="series-plot" class="chart-plot"></div>
+      <p id="series-result" aria-live="polite"></p>
+    </figure>
+    <p>With the usual 2/3 chance of stepping right, adding more terms brings the total closer and closer to 1/2. You can get the half straight from the series, or skip ahead and get it just by thinking about his first step.</p>
+    <details class="math-aside">
+      <summary>How do we add the whole series?</summary>
+      <p>Call the bit in brackets <var>A</var>(<var>q</var>) = 1 + <var>q</var> + 2<var>q</var>² + 5<var>q</var>³ + …. Each power of <var>q</var> tells us how many pairs of steps there are, and its coefficient counts the ways to arrange them. Picture one of those walks with the final L covered up. Unless it’s empty, it starts by going right. Mark the first step that brings him back to 1.</p>
+      <p>Say the walk is R R L L R L. The marked step is the fourth one. Between the first R and that marked L he does a little walk, R L, starting and ending on 2. After the marked L he does another little walk, R L, starting and ending on 1. Either little walk could be empty, and each obeys exactly the same rule about staying above its starting level or touching it.</p>
+      <p>Every walk splits up this way exactly once. The outer R and L give us one pair, worth <var>q</var>. For each possible walk in the middle we can choose any walk at the end, so their two series multiply. Add 1 for the empty walk and we get <var>A</var> = 1 + <var>qA</var>².</p>
+      <p>The quadratic formula gives <var>A</var> = (1 ± √(1 − 4<var>q</var>))/(2<var>q</var>). We take the minus sign because the series starts at 1 when <var>q</var> is zero. The plus sign would make it grow without bound as <var>q</var> approaches zero.</p>
+      <p>With our usual odds, <var>q</var> = (2/3)(1/3) = 2/9. The square root becomes √(1 − 8/9) = 1/3, so <var>A</var> = (1 − 1/3)/(4/9) = 3/2. Now put back the factor of 1/3 for that last left step. The chance of ever falling is (1/3) × (3/2) = <strong>1/2</strong>.</p>
+    </details>
+  </section>
 
-  <h3>How far back is he, and which way is he leaning?</h3>
-  <p>Put him on 4. To fall, he has to reach 3, then 2, then 1, then 0. He can wander off between those crossings, but every time he reaches the next position for the first time, his chance of ever getting one place closer is 1/2 again. That gives (1/2)⁴ = 1/16. More generally, if his chance of making one crossing is <var>h</var>, his chance of making all <var>x</var> crossings is <var>h</var><sup><var>x</var></sup>.</p>
-  <p>What if we change the odds on each step? Write <var>q</var> for his chance of stepping right and <var>p</var> = 1 − <var>q</var> for his chance of stepping left. From position 1, the same first move gives <var>h</var> = <var>p</var> + <var>q</var><var>h</var>². Since <var>p</var> + <var>q</var> = 1, the quadratic factors rather neatly.</p>
-  <p class="derivation-line">(<var>h</var> − 1)(<var>q</var><var>h</var> − <var>p</var>) = 0</p>
-  <p>That leaves 1 or <var>p</var>/<var>q</var> when <var>q</var> is positive. If he favours the left, <var>p</var>/<var>q</var> would be bigger than 1, so the only possible value for <var>h</var> is 1. If left and right are equally likely, both answers are 1 anyway. And if he favours the right, we can use the same trick of swapping the odds. Each route to the edge has one extra left from position 1, so its original probability is <var>p</var>/<var>q</var> times the swapped probability. That’s our chance of making one crossing.</p>
-  <table class="odds-formula"><caption>Chance of eventually falling from position <var>x</var>, for <var>x</var> ≥ 1</caption>
-    <thead><tr><th scope="col">Chance of stepping right</th><th scope="col">Chance of eventually falling</th></tr></thead>
-    <tbody><tr><td>50% or less</td><td>1</td></tr><tr><td>More than 50%</td><td>(<var>p</var>/<var>q</var>)<sup><var>x</var></sup></td></tr></tbody>
-  </table>
-  <p>For example, at 3/4 right you get <var>p</var>/<var>q</var> = (1/4)/(3/4) = 1/3. From two steps away that’s (1/3)² = 1/9. At the extremes you can do it in your head. If every step goes left, he falls in exactly <var>x</var> steps. If every step goes right, he never falls.</p>
+  <section aria-labelledby="follow-the-first-step">
+    <h3 id="follow-the-first-step">Following his first step</h3>
+    <p>Imagine we only see his first move. If he goes left, we know how the story ends. If he goes right, he’s on 2 and we seem to have given ourselves a whole new problem. But what would it take for him to fall from there? At some point he has to get back to 1. Only then can he get to 0.</p>
+    <p>Call his chance of ever falling from 1 <var>h</var>. Now stand on 2 and look at 1. It’s one place to your left, just as the cliff was when you stood on 1. Until you reach that spot, everything about the walk is the same. So the chance of ever getting from 2 to 1 is also <var>h</var>. And once he arrives on 1, however long it took, he starts the original problem all over again. The chance of making both crossings is <var>h</var> × <var>h</var>.</p>
+    <p class="derivation-line"><var>h</var> = 1/3 + (2/3) × <var>h</var>²</p>
+    <p>The 1/3 is for falling straight away. The rest is for stepping right <em>and</em> making both crossings later. Multiply by three and bring everything to one side. We get 2<var>h</var>² − 3<var>h</var> + 1 = 0, or (2<var>h</var> − 1)(<var>h</var> − 1) = 0. That gives us two answers, 1/2 and 1. So which is it?</p>
+    <p>Try swapping the odds for a minute. Now he goes <em>left</em> two times out of three. Call his new chance of falling <var>k</var>. The same first step gives <var>k</var> = 2/3 + (1/3)<var>k</var>². Multiply through and factor again and you get (<var>k</var> − 1)(<var>k</var> − 2) = 0. A 200% chance is out, so under these odds he eventually falls with probability 1.</p>
+    <p>Now take one walk that ends in a fall, say R L L. Pair the R with one of the Ls. That pair has chance (2/3) × (1/3) whichever way round we set the odds. The spare L is what matters. Under the original odds it’s only half as likely. And that works for every walk we could draw, because every route from 1 to 0 has exactly one extra left. The chances of all those routes added up to 1 with the odds swapped. Put them back and each route contributes half as much. That’s our <strong>1/2</strong>.</p>
 
-  <h3>How do we count only the first 40 steps?</h3>
-  <p>For a walk with a deadline, the clock matters too. Suppose he’s on 2 with one step left. His chance of falling in time is zero, even though two lefts would get him there if he had the time. Let F(x, n) stand for his chance of falling from position <var>x</var> with <var>n</var> steps still available.</p>
-  <p class="derivation-line">F(x, n) = p × F(x − 1, n − 1) + q × F(x + 1, n − 1)</p>
-  <p>All that says is that his next step takes him one place left or one place right, and either way he’s used up one step. If he’s reached 0, we count a fall. If he’s still on the path when his steps run out, we count zero. Starting with those two facts, we can work out the chances with one step to go, then two, all the way up to 40. The first three entries for position 1 give 1/3, 1/3 and 11/27, just as we found by following his feet.</p>
-  <p><small>The first few walks are worked out in “The Cliff-Hanger”, problem 35 in Frederick Mosteller’s <a class="text-link" href="https://old.maa.org/press/maa-reviews/fifty-challenging-problems-in-probability-with-solutions"><cite>Fifty Challenging Problems in Probability with Solutions</cite></a>.</small></p>
+    <h4>What if we change his odds, or start him further back?</h4>
+    <p>Keep <var>p</var> for the chance of stepping right. Looking at the first step gives <var>h</var> = (1 − <var>p</var>) + <var>p</var><var>h</var>². This factors as (<var>h</var> − 1)(<var>p</var><var>h</var> − (1 − <var>p</var>)) = 0. When 0 &lt; <var>p</var> &lt; 1/2, the second answer, (1 − <var>p</var>)/<var>p</var>, is bigger than 1. At 50–50 the two answers are both 1. If he favours the right, swapping the odds makes him favour the left, and the spare L multiplies the chance of each route by (1 − <var>p</var>)/<var>p</var> when we swap back.</p>
+    <p>Now put him on 4. To fall he has to reach 3, then 2, then 1, then 0. Each time he gets one place closer, his chance of making the next crossing is <var>h</var> again. With the original odds that gives 1/2 × 1/2 × 1/2 × 1/2 = <strong>1/16</strong>. From any starting position <var>x</var> ≥ 1 we need <var>x</var> crossings, so the answer is <var>h</var><sup>x</sup>.</p>
+    <table class="odds-formula"><caption>Chance of eventually falling from position <var>x</var></caption>
+      <thead><tr><th scope="col">Chance of stepping right, <var>p</var></th><th scope="col">Chance of falling</th></tr></thead>
+      <tbody><tr><td>0 through 1/2</td><td>1 (certain)</td></tr><tr><td>More than 1/2 through 1</td><td>((1 − <var>p</var>)/<var>p</var>)<sup>x</sup></td></tr></tbody>
+    </table>
+    <p>At the two extremes you can follow his feet. If he always goes left, he falls in exactly <var>x</var> steps. If he always goes right, he never falls.</p>
+    <details class="math-aside">
+      <summary>What if he starts on 4 and only gets 40 steps?</summary>
+      <p>We can still follow his first step, but now we need to keep an eye on the clock. Write F(<var>x</var>, <var>t</var>) for his chance of falling from position <var>x</var> with <var>t</var> steps left. From 4 he’ll move to either 3 or 5, and either way we’ll only have 39 steps left to watch him.</p>
+      <p class="derivation-line">F(<var>x</var>, <var>t</var>) = (1 − <var>p</var>) F(<var>x</var> − 1, <var>t</var> − 1) + <var>p</var> F(<var>x</var> + 1, <var>t</var> − 1)</p>
+      <p>At position 0 the answer is 1 because he’s already fallen. At any other position with no steps left it’s 0. Those two facts let us work up from one step left to two, then three, and so on. With the usual odds this gives about 6.1% from 4 by step 40, just shy of the 6.25% we’d get if we waited forever.</p>
+    </details>
+    <p><small>The first-step argument follows Frederick Mosteller’s “The Cliff-Hanger”, problem 35 in <a href="https://old.maa.org/press/maa-reviews/fifty-challenging-problems-in-probability-with-solutions"><cite>Fifty Challenging Problems in Probability with Solutions</cite></a>.</small></p>
+  </section>
 </section>
 
 <p class="post-back"><a href="/explorations.html">All explorations</a></p>
