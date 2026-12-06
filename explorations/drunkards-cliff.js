@@ -152,7 +152,7 @@
         x: state.x,
         steps,
         count: state.count,
-        pathCount: Math.min(70, state.count)
+        pathCount: state.count
       });
       state.exact = fp;
       state.sim = sim;
@@ -315,17 +315,13 @@
   }
 
   function viewMax(paths) {
-    const maxima = [];
-    for (let i = 0; i < paths.length; i++) {
-      let m = 0;
-      const path = paths[i];
-      for (let t = 0; t < path.length; t++) if (path[t] > m) m = path[t];
-      maxima.push(m);
+    let peak = Math.max(state.x + 4, 8);
+    for (const path of paths) {
+      for (const position of path) {
+        if (position > peak) peak = position;
+      }
     }
-    maxima.sort((a, b) => a - b);
-    const idx = maxima.length ? Math.min(maxima.length - 1, Math.floor(0.92 * (maxima.length - 1))) : 0;
-    const q = maxima.length ? maxima[idx] : state.x;
-    return Math.max(state.x + 4, q, 8);
+    return peak;
   }
 
   function drawStage() {
@@ -352,7 +348,7 @@
     svg.append(svgEl('line', { x1: origin, x2: origin, y1: 36, y2: 118, stroke: INK, 'stroke-width': 1.4 }));
     svg.append(svgText(14, 32, 'cliff', { fill: INK, 'font-size': '12', 'font-family': 'Georgia, serif' }));
 
-    const px = (pos) => origin + (clamp(pos, 0, maxPos) / maxPos) * (right - origin);
+    const px = (pos) => origin + (pos / maxPos) * (right - origin);
     svg.append(svgEl('line', { x1: origin, x2: right, y1: lineY, y2: lineY, stroke: INK, 'stroke-width': 1.25 }));
     const step = niceStep(maxPos, 7);
     for (let pos = 0; pos <= maxPos; pos += step) {
@@ -364,35 +360,42 @@
     }
 
     const tx = (t) => origin + (t / Math.max(1, steps)) * (right - origin);
-    const py = (pos) => plotBottom - (clamp(pos, 0, maxPos) / maxPos) * (plotBottom - plotTop);
+    const py = (pos) => plotBottom - (pos / maxPos) * (plotBottom - plotTop);
     svg.append(svgEl('line', { x1: origin, x2: right, y1: py(0), y2: py(0), stroke: ORANGE, 'stroke-width': 1.25 }));
     svg.append(svgText(origin - 10, py(0) + 4, '0', { 'text-anchor': 'end', fill: ORANGE, 'font-size': '12', 'font-family': 'Georgia, serif' }));
     svg.append(svgText(origin - 10, py(maxPos) + 4, String(maxPos), {
       'text-anchor': 'end', fill: INK, 'font-size': '12', 'font-family': 'Georgia, serif'
     }));
 
-    const stride = steps > 360 ? Math.ceil(steps / 360) : 1;
-    const ghosts = [];
-    paths.forEach((path, index) => {
-      const fell = state.sim.fallTimes[index] != null;
-      let d = '';
-      for (let t = 0; t <= steps; t += stride) {
-        d += (d ? 'L' : 'M') + tx(t).toFixed(1) + ',' + py(path[t]).toFixed(1);
+    // Paint the completed trajectories once. Playback only moves the dots and cursor.
+    const trails = document.createElement('canvas');
+    trails.setAttribute('aria-hidden', 'true');
+    const scale = Math.max(1, host.clientWidth / w) * (window.devicePixelRatio || 1);
+    trails.width = Math.ceil(w * scale);
+    trails.height = Math.ceil(h * scale);
+    const ctx = trails.getContext('2d');
+    ctx.scale(trails.width / w, trails.height / h);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    // Draw the highlighted walk last so it stays visible in a dense batch.
+    for (let i = paths.length - 1; i >= 0; i--) {
+      const path = paths[i];
+      const fall = state.sim.fallTimes[i];
+      const end = fall ?? steps;
+      ctx.beginPath();
+      ctx.moveTo(tx(0), py(path[0]));
+      for (let t = 1; t <= end; t++) {
+        ctx.lineTo(tx(t), py(path[t]));
       }
-      if (steps % stride !== 0) d += 'L' + tx(steps).toFixed(1) + ',' + py(path[steps]).toFixed(1);
-      const pathEl = svgEl('path', {
-        d, fill: 'none',
-        stroke: fell ? 'rgba(169,97,56,0.35)' : 'rgba(46,75,195,0.28)',
-        'stroke-width': index === 0 ? 2.4 : 1.15,
-        'stroke-linejoin': 'round', 'stroke-linecap': 'round'
-      });
-      if (index === 0) pathEl.setAttribute('stroke', BLUE);
-      svg.append(pathEl);
-      if (index !== 0) {
-        const dot = svgEl('circle', { r: 3.2, cy: lineY - 10 });
-        svg.append(dot);
-        ghosts.push(dot);
-      }
+      ctx.strokeStyle = i === 0 ? BLUE : fall == null ? 'rgba(46,75,195,0.12)' : 'rgba(169,97,56,0.18)';
+      ctx.lineWidth = i === 0 ? 2.4 : 1;
+      ctx.stroke();
+    }
+
+    const ghosts = paths.slice(1).map(() => {
+      const dot = svgEl('circle', { r: 3.2, cy: lineY - 12 });
+      svg.append(dot);
+      return dot;
     });
 
     const cursor = svgEl('line', { y1: plotTop, y2: plotBottom, stroke: INK, 'stroke-width': 1 });
@@ -401,9 +404,9 @@
     svg.append(hero);
     const heroLabel = svgText(0, 0, '', { 'text-anchor': 'middle', fill: INK, 'font-size': '12', 'font-family': 'Georgia, serif' });
     svg.append(heroLabel);
-    host.append(svg);
+    host.append(trails, svg);
 
-    stageNodes = { px, lineY, tx, cursor, hero, heroLabel, ghosts, maxPos, steps };
+    stageNodes = { px, lineY, tx, cursor, hero, heroLabel, ghosts };
     placeWalkers();
   }
 
@@ -418,15 +421,13 @@
   function placeWalkers() {
     if (!stageNodes) return;
     const t = state.t;
-    const { px, lineY, tx, cursor, hero, heroLabel, ghosts, maxPos } = stageNodes;
+    const { px, lineY, tx, cursor, hero, heroLabel, ghosts } = stageNodes;
     cursor.setAttribute('x1', tx(t).toFixed(1));
     cursor.setAttribute('x2', tx(t).toFixed(1));
     const paths = state.sim.paths;
-    let ghostIndex = 0;
     let fallenPile = 0;
     for (let i = 1; i < paths.length; i++) {
-      const dot = ghosts[ghostIndex++];
-      if (!dot) break;
+      const dot = ghosts[i - 1];
       const pos = paths[i][t];
       const fell = state.sim.fallTimes[i] != null && state.sim.fallTimes[i] <= t;
       if (fell) {
@@ -456,8 +457,7 @@
       hero.setAttribute('cx', x.toFixed(1));
       hero.setAttribute('cy', String(lineY - 16));
       hero.setAttribute('fill', BLUE);
-      const past = heroPos > maxPos;
-      heroLabel.textContent = past ? '>' + maxPos : String(heroPos);
+      heroLabel.textContent = String(heroPos);
       heroLabel.setAttribute('x', x.toFixed(1));
       heroLabel.setAttribute('y', String(lineY - 28));
     }
@@ -467,18 +467,13 @@
     for (let i = 0; i < times.length; i++) {
       if (times[i] == null || times[i] > t) still += 1;
     }
-    let clipped = heroPos > maxPos;
-    for (let i = 0; i < paths.length && !clipped; i++) {
-      if (paths[i][t] > maxPos) clipped = true;
-    }
     const watched = heroFell
       ? 'The highlighted walker fell at step ' + heroFellAt + '.'
       : (t === 0
         ? 'The highlighted walker starts ' + heroPos + (heroPos === 1 ? ' step' : ' steps') + ' from the cliff.'
         : 'The highlighted walker is ' + heroPos + (heroPos === 1 ? ' step' : ' steps') + ' from the cliff.');
-    const cloud = still + ' of ' + formatInt(state.count) + ' walks are still going. The animation tracks ' + paths.length + ' walks.';
-    const frame = clipped ? ' Some walkers are farther right than the picture shows.' : '';
-    $('stage-status').textContent = 'Step ' + t + ' of ' + formatInt(state.steps) + '. ' + watched + ' ' + cloud + frame;
+    const cloud = still + ' of ' + formatInt(state.sim.paths.length) + ' walks are still going.';
+    $('stage-status').textContent = 'Step ' + t + ' of ' + formatInt(state.steps) + '. ' + watched + ' ' + cloud;
   }
 
   function frame(now) {
@@ -494,8 +489,7 @@
       acc -= interval;
       guard += 1;
     }
-    placeWalkers();
-    syncControls();
+    if (guard > 0) placeWalkers();
     if (state.t >= state.steps) {
       stopPlay();
       syncControls();
