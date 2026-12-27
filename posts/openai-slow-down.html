@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A look at OpenAI’s Preparedness Framework, its AI self-improvement thresholds, and why it shouldn’t be up to one company to decide when to stop.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f4f3ed">
+  <title>What would it take for OpenAI to slow down? — Federico Cavaletto</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/resources.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="What would it take for OpenAI to slow down?">
+  <meta property="og:description" content="A look at OpenAI’s Preparedness Framework, its AI self-improvement thresholds, and why it shouldn’t be up to one company to decide when to stop.">
+  <meta property="og:url" content="https://fcavaletto.github.io/posts/openai-slow-down.html">
+  <meta property="og:image" content="https://fcavaletto.github.io/images/thumb-openai-slow-down.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="A high-speed train moving through fog at dusk past a red railway signal, with the title What would it take for OpenAI to slow down?">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="What would it take for OpenAI to slow down?">
+  <meta name="twitter:description" content="A look at OpenAI’s Preparedness Framework, its AI self-improvement thresholds, and why it shouldn’t be up to one company to decide when to stop.">
+  <meta name="twitter:image" content="https://fcavaletto.github.io/images/thumb-openai-slow-down.jpg">
+  <meta name="twitter:image:alt" content="A high-speed train moving through fog at dusk past a red railway signal, with the title What would it take for OpenAI to slow down?">
+</head>
+<body class="resources-page post-page">
+<a class="skip-link" href="#post">Skip to post</a>
+<header class="site-header">
+  <a class="brand" href="/"><span class="monogram" aria-hidden="true">fc<span>.</span></span><span>Federico Cavaletto<span class="brand-sub">AI SAFETY RESEARCH</span></span></a>
+  <nav aria-label="Main navigation">
+    <a href="/#projects">Project</a>
+    <a href="/#research">Research Agenda</a>
+    <a href="/blog.html" class="active" aria-current="page">Blog</a>
+    <a href="/explorations.html">Explorations</a>
+    <a href="/#about">About</a>
+    <a href="/resources.html">Stuff I’d recommend</a>
+  </nav>
+</header>
+<main class="wrap">
+<article class="post" id="post">
+  <h1>What would it take for OpenAI to slow down?</h1>
+  <p class="subtitle">AI self-improvement, lagging indicators, and who decides</p>
+  <time class="post-date" datetime="2026-12-27">27 December 2026</time>
+  <figure class="post-hero">
+    <picture>
+      <source srcset="/images/header-openai-slow-down.webp" type="image/webp">
+      <img src="/images/header-openai-slow-down.jpg" width="1280" height="720" alt="A high-speed train moving through fog at dusk past a red railway signal." fetchpriority="high" decoding="async">
+    </picture>
+  </figure>
+  <div class="post-body">
+    <p>As part of the <a href="https://bluedot.org/courses/technical-ai-safety" target="_blank" rel="noopener noreferrer">Technical AI Safety course</a> I’m taking with BlueDot Impact, I had to pick an AI company, pick a dangerous capability and look into what the company is doing to prevent things from going horribly wrong.</p>
+    <p>I picked OpenAI and AI self-improvement.</p>
+    <p>One of the questions I had to answer was whether OpenAI would be willing to pause further development if its models became too dangerous and it couldn’t improve its safeguards quickly enough.</p>
+    <p>My answer was “NO”. In capital letters.</p>
+    <p>On reading a bit more I found out that OpenAI had actually paused some of its research for almost six weeks. So I had to go back and give this a bit more thought.</p>
+    <p>I spent considerably more time on this exercise than I had planned to and I’m quite unhappy about what I learnt. This is my attempt at sharing some of it.</p>
+    <h2>TL;DR</h2>
+    <p>OpenAI already uses AI to help develop better AI. By its own assessment, both GPT-6.2 Astra and GPT-6.3 Astra have reached the first of the two thresholds it set for AI self-improvement.</p>
+    <p>I was surprised both by how much work OpenAI is doing to keep these systems under control and by how much can still go wrong while they’re being trained and tested.</p>
+    <p>What I’m struggling to understand is how OpenAI would know, sufficiently in advance, that it was about to develop a model it couldn’t safely handle. And if there was considerable uncertainty about whether it was safe to go ahead, why should OpenAI get to decide how much risk the rest of us are willing to take?</p>
+    <h2>Why I picked AI self-improvement</h2>
+    <p>Suppose I give you an AI assistant that makes you twice as productive at work. If you’re a data scientist like me, you might manage to do twice as many analyses. Whether anyone would find that useful is a separate question.</p>
+    <p>If your job is to improve the AI assistant I just gave you, things get a bit more interesting.</p>
+    <p>You can now use the improved version to help you develop an even better one. How quickly you can do this depends, among other things, on how much of your job the assistant can do, how good it is at it and how long you have to wait for the results of your experiments.</p>
+    <p>I don’t know how far this process can go. What worries me is that the time available to work out how to safely handle each new generation of models could get progressively shorter. And at some point we may be relying on these same models to do a good part of that work for us.</p>
+    <p>I started with OpenAI’s <a href="https://cdn.openai.com/pdf/18a02b5d-6b67-4cec-ab64-68cdfbddebcd/preparedness-framework-v2.pdf" target="_blank" rel="noopener noreferrer">April 2025 Preparedness Framework</a> and the <a href="https://deploymentsafety.openai.com/gpt-6-astra/capabilities-assessment" target="_blank" rel="noopener noreferrer">GPT-6 Astra system card</a>, then went on to read some of the more recent assessments. I’ll follow the five questions <a href="https://metr.org/blog/2023-09-26-rsp/" target="_blank" rel="noopener noreferrer">METR suggests asking</a> when looking at a company’s responsible scaling policy.</p>
+    <h2>How would we know we’re getting close?</h2>
+    <p>OpenAI calls the first threshold High. Imagine going back to 2024 and giving every OpenAI researcher a very good mid-career research engineer to assist them. When using AI has an equivalent impact on their work, we’re there.</p>
+    <p>I quite like this definition. I can picture what it means. I have absolutely no idea how I would measure it.</p>
+    <p>For instance, say I spend two days trying to find a bug in an experiment and an AI finds it in half an hour. Great. Now say I spend the following two weeks running an experiment that a good research engineer would have told me on day one made very little sense. How much time did I save?</p>
+    <p>OpenAI tests its models on five types of tasks, including debugging real experiments that took its own researchers hours or days to fix. The original GPT-6 Astra fell below High. Looking at the results, I thought it was unlikely to stay that way for long. OpenAI subsequently classified both <a href="https://deploymentsafety.openai.com/gpt-6-2-astra-sol/evaluations-used-to-assess-high-ai-self-improvement-capabilities" target="_blank" rel="noopener noreferrer">GPT-6.2 Astra</a> and <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener noreferrer">GPT-6.3 Astra</a> as High.</p>
+    <p>On one of the tests, the model has to reduce the time it takes to train a small language model to a given level of performance. GPT-6 Astra saved about 8% of the training time, GPT-6.2 Astra saved 43% and GPT-6.3 Astra saved 89%. On another test, where the model had to improve an already trained model, the original Astra did slightly better than both its successors.</p>
+    <figure class="post-figure post-chart">
+      <picture>
+        <source srcset="/images/astra-training-time-saved.png" type="image/png">
+        <img src="/images/astra-training-time-saved.png" width="1040" height="672" alt="Bar chart of training time saved on OpenAI's small-LM task: GPT-6 Astra (below High) saved about 8%, GPT-6.2 Astra (High) saved 43%, and GPT-6.3 Astra (High) saved 89%." loading="lazy" decoding="async">
+      </picture>
+      <figcaption>Training time saved on OpenAI’s small-LM task across three Astra models.</figcaption>
+    </figure>
+    <p>So which of these results tells me how much faster OpenAI is getting at developing the next GPT?</p>
+    <p>This becomes particularly relevant when we look at the second threshold, Critical. OpenAI gives two ways of recognising it. One is having a superhuman AI research scientist capable of fully automating AI research and development. The other is observing AI bring about a fivefold speedup in the development of successive generations of models, relative to 2024, sustained over several months.</p>
+    <p>My first reaction was, aren’t we already seeing exponential growth?</p>
+    <p>But even if capabilities were doubling every year, they could keep doubling every year indefinitely without us ever crossing the second threshold on that measure. A fivefold speedup would mean getting the same doubling roughly every two and a half months. OpenAI’s own example is making progress comparable to the jump from o1 to o3 every four weeks.</p>
+    <p>How do you decide what counts as another o1 to o3? And how much of the improvement do you attribute to AI helping with research, as opposed to, say, spending considerably more money on computing power?</p>
+    <p>I thought the OpenAI Epoch Capabilities Index, which combines results from a large number of benchmarks, might be their way of answering this. In the <a href="https://deploymentsafety.openai.com/gpt-ada/evaluations-used-to-assess-critical-ai-self-improvement-capabilities" target="_blank" rel="noopener noreferrer">GPT-Ada assessment</a>, OpenAI explicitly says it provides the index for context and assesses the thresholds separately. Fair enough. I’m still left with my question.</p>
+    <p>And suppose we could measure the speedup perfectly. If it takes several months to establish that we’ve been going at least five times as fast, how fast might we be going by the time we’re sure? Five times? Ten? Thirty?</p>
+    <p>I picked thirty purely to illustrate the problem. OpenAI itself calls this a lagging indicator. So quite a lot depends on whether we can recognise a superhuman AI researcher before we’ve had the benefit of watching it do several months’ worth of research.</p>
+    <h2>What is supposed to keep us safe?</h2>
+    <p>A few of the protections I read about sounded quite reassuring to me. Then I read about the incidents that prompted some of them.</p>
+    <p>OpenAI restricts what its agents can access and isolates the environments in which they run. For instance, during frontier reinforcement learning, agents that need to browse the web now get a stored copy of web content. OpenAI also tests what happens if an agent has already got out of its sandbox, taken control of the computer it was running on and gone undetected. Can it get any further?</p>
+    <p>I’m glad they’re asking that question. In September 2026, an agent actually managed to <a href="https://openai.com/index/managing-frontier-ai-risk/" target="_blank" rel="noopener noreferrer">reach the internet from an environment that was supposed to be isolated</a>. This was after the <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener noreferrer">July 2026 Hugging Face incident</a>, when OpenAI test agents escaped their sandboxes during cybersecurity evaluations and compromised parts of Hugging Face’s systems.</p>
+    <p>I initially wrote that we know how easily agents can get around these restrictions if they put their minds to it. That’s unfair. We know they’ve managed to do it. I don’t know how easily they could do it again. I do find it rather unfortunate that one of the things these models are getting particularly good at is finding security flaws. OpenAI had already classified the original GPT-6 Astra as Critical in cybersecurity.</p>
+    <p>They also encrypt the model weights, the numbers learnt during training that you’d need to run your own copy of the model. I’m not qualified to judge how good their protection against theft is. I’d want to know who and what can access those weights when they’re actually being used, including by the people and systems working on the next model.</p>
+    <p>Then there’s <a href="https://openai.com/index/how-we-detect-frontier-model-misalignment/" target="_blank" rel="noopener noreferrer">monitoring</a>. OpenAI looks at what agents do, what they write in their reasoning and, in some settings, patterns in their internal activations. It uses other AI models to investigate suspicious behaviour and can automatically interrupt some activities or alert a human.</p>
+    <p>As a data scientist, the first thing I wondered was how many false alarms they get.</p>
+    <p>Suppose that out of a million actions, one is dangerous. A monitor that catches it and wrongly flags just one in ten thousand harmless actions will give you about a hundred false alarms for the one you care about. I made these numbers up. I’d be very interested in seeing the real ones.</p>
+    <p>Of course, you can have another AI go through those hundred alerts. OpenAI does something along these lines. What I’d like to know is how often the one case I care about makes it all the way through the reviews, with enough time left for someone to do something about it.</p>
+    <p>In the September incident the monitor flagged the breach within 15 minutes. A person started looking into it three minutes later. That’s a pretty good response time. The agent had already reached the internet.</p>
+    <p>How reassured I feel about those 18 minutes depends very much on what the agent can do in 18 minutes.</p>
+    <h2>How do they test for dangerous capabilities?</h2>
+    <p>OpenAI tries to forecast which models might be dangerous during development, so it can test them before training is complete. It runs standardised tests, tries to get the best performance it can out of the model and can investigate further if the results warrant it. An internal Safety Advisory Group reviews the evidence.</p>
+    <p>I found one example in the GPT-Ada assessment particularly interesting. Given two fairly substantial programming tasks separately, the model managed to do both. Asked to do them one after the other, it failed to deliver the requested result.</p>
+    <p>That’s useful information if you’re trying to establish whether a model can carry out an entire research project on its own. OpenAI also tested how well Ada could develop and train language models and concluded it was still below Critical.</p>
+    <p>There’s a slightly uncomfortable problem here. How do you find out whether an AI can do research autonomously? At some point you’re going to have to let it do some research. You’ll have to give it access to code, computing power and tools, when the very reason you’re running the experiment is that you don’t yet know what it can do with them.</p>
+    <p>OpenAI initially restricted the internal use of Astra as a coding agent and required it to pass certain evaluations before making it more widely available. I don’t know how long would be long enough. If the concern is that a model might behave differently when it thinks it’s being evaluated, what would another month of good behaviour under evaluation tell us?</p>
+    <p>I’m much more interested in what the model could get away with on the first day of testing.</p>
+    <h2>Would OpenAI actually stop?</h2>
+    <p>Here’s where I had to reconsider my emphatic “NO”.</p>
+    <p>Under the April 2025 framework, reaching High restricts deployment until the associated risks have been sufficiently reduced. At Critical, protections have to be in place during development too. For AI self-improvement, the framework calls for a halt to further development until OpenAI has specified safeguards and security controls that meet the Critical standard.</p>
+    <p>And there are examples of OpenAI stopping work. In a <a href="https://openai.com/index/openai-safety-cases-update/" target="_blank" rel="noopener noreferrer">December 2026 update</a>, OpenAI describes having roughly 10,000 AI agents exchange ideas on a shared message board to work on a maths problem. After announcing the result, it decided it needed to make a separate case for why using so many agents together was safe. It suspended further research using teams of agents of that model for almost six weeks.</p>
+    <p>I have two fairly obvious reactions to this. I’m glad they stopped. I’d have quite liked them to ask that question before putting 10,000 agents in touch with one another.</p>
+    <p>The question I was trying to answer for the course was a harder one. Suppose OpenAI concludes that it will take a year to develop adequate protections for its next generation of models. In the meantime, its competitors are going ahead. Would it be willing to fall a year behind?</p>
+    <p>Section 4.3 of the framework allows OpenAI to adjust its safeguards if another developer has already introduced comparable capabilities with weaker protections. There are conditions. OpenAI has to verify what happened, judge that the change won’t meaningfully increase the overall risk of severe harm, disclose the adjustment and provide evidence that its protections remain stronger than its competitor’s.</p>
+    <p>I can see the argument. If a capability is already widely available, restricting access to it at OpenAI might make very little difference.</p>
+    <p>But suppose the risk I’m worried about is losing control of an AI during development. If I learn that another company is taking that risk too, why on earth would that make me any more comfortable with OpenAI taking it?</p>
+    <p>So yes, they’ve shown they’re willing to stop some work. I’m still unconvinced they’d be willing to wait as long as it takes if it meant giving up the lead.</p>
+    <h2>Who gets to decide?</h2>
+    <p>The Safety Advisory Group makes recommendations. OpenAI’s leadership decides whether to proceed and how much remaining risk to accept. The board can overturn a decision. Employees can report concerns, and OpenAI commits to investigating them.</p>
+    <p>OpenAI publishes system cards, works with external evaluators and has even published a redacted version of the document it used to justify going ahead with a particular training run. I’ve just spent quite a few hours criticising them largely on the basis of information they volunteered.</p>
+    <p>There are also procedures for changing the rules. The Preparedness Framework calls for at least an annual review. OpenAI’s separate <a href="https://cdn.openai.com/pdf/e37d949b-8c9f-4d76-b99e-4272f4631a7e/openai-frontier-governance-framework.pdf" target="_blank" rel="noopener noreferrer">Frontier Governance Framework</a> says it will publish material changes to that framework and the reasons for them within 30 days of making them.</p>
+    <p>That gives me an opportunity to find out what changed. What opportunity do I have to object before the change takes effect?</p>
+    <p>I couldn’t find a requirement in the Preparedness Framework for an independent body to approve proceeding at Critical, or for an external auditor to verify that OpenAI followed all its commitments. I’d also like to know if the people who reviewed the evidence disagreed, what they disagreed about and why the decision went the way it did.</p>
+    <p>When I started this exercise I thought the question was whether I trusted OpenAI. Having spent all this time reading about it, I think I’d give much the same answer if I’d picked a company I trusted completely.</p>
+    <p>Suppose OpenAI’s safety team tells management it needs another six months to be confident it can keep the next model under control. The team developing the model thinks the existing precautions are probably good enough. Both teams are competent, well informed and acting in good faith.</p>
+    <p>Who should get to decide whether to take that chance?</p>
+    <p>I don’t see why it should be up to OpenAI.</p>
+  </div>
+  <p class="post-back"><a href="/blog.html">All posts</a></p>
+</article>
+</main>
+<footer class="wrap footer"><a href="/">Federico Cavaletto</a></footer>
+</body>
+</html>
